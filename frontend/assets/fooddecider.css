@@ -1,0 +1,1150 @@
+/* FoodDecider's design: its src/assets/style.css without the rules this site has no elements for.
+   Change shared looks there first; what is only for this site goes in site.css. */
+
+/* Fonts are served from this site (assets/fonts/), not from Google: loading them from
+   fonts.googleapis.com sent every visitor's IP address to Google (GDPR; see privacy.php).
+   Figtree and Newsreader: SIL Open Font License. Material Symbols: Apache 2.0 (licenses in assets/fonts/).
+   The icon font only holds the icons the site uses (assets/fonts/icons.txt). A new icon? Add its
+   name there and rebuild the font with tools/subset_icons.py (see the top of that file). */
+@font-face {
+    font-family: "Figtree";
+    font-style: normal;
+    font-weight: 300 900;
+    font-display: swap;
+    src: url("fonts/figtree-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+    font-family: "Figtree";
+    font-style: normal;
+    font-weight: 300 900;
+    font-display: swap;
+    src: url("fonts/figtree-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+    font-family: "Newsreader";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("fonts/newsreader-latin-opsz-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+    font-family: "Newsreader";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("fonts/newsreader-latin-ext-opsz-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+    font-family: "Newsreader";
+    font-style: italic;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("fonts/newsreader-latin-opsz-italic.woff2") format("woff2");
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+    font-family: "Newsreader";
+    font-style: italic;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("fonts/newsreader-latin-ext-opsz-italic.woff2") format("woff2");
+    unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+    font-family: "Material Symbols Outlined";
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: block;
+    src: url("fonts/material-symbols-outlined.woff2") format("woff2");
+}
+
+/* ===================================================================
+   Tokens
+   =================================================================== */
+
+:root {
+    color-scheme: light;
+
+    /* Surfaces */
+    --bg: #FBF6EF;          /* page */
+    --card: #FFFFFF;        /* cards, header, modals */
+    --well: #F4ECE0;        /* inputs, the filter panel */
+    --line: #EADFD0;        /* hairlines */
+    --chip-line: #E3D6C4;   /* chip and button outlines */
+    --clay: #CDBBA3;        /* stronger borders */
+
+    /* Text */
+    --ink: #2B211C;
+    --mute: #7A6B60;
+
+    /* Berry: primary action */
+    --berry: #E0563F;
+    --berry-d: #A9402B;
+    --berry-t: #FBE6DF;
+    --berry-dark: var(--berry-d);   /* a touch lighter than --berry-d in dark mode */
+
+    /* Dill: selected chips, labels */
+    --dill: #3F7A5E;
+    --dill-dark: #48562D;
+    --dill-t: #E3EFE9;
+    --dill-tint: var(--dill-t);     /* a touch different from --dill-t in dark mode */
+
+    --amber: #E3A23B;
+    --straw: #F3D590;
+    --lake: #5E7C96;
+
+    /* Text on coloured backgrounds */
+    /* Solid fills for buttons and selected chips. Same as the accents in light mode;
+       deeper in dark mode so light text sits on them and nothing glows. */
+    --berry-fill: var(--berry);
+    --berry-edge: #A9402B;   /* the pressed-in edge under "Decide for me": always darker than the fill */
+    --dill-fill: var(--dill);
+    --strong: var(--ink);    /* dark pill buttons in the header */
+    --on-strong: var(--bg);
+    --onb: #fff;            /* on berry */
+    --ond: #fff;            /* on dill (new controls) */
+    --on-dill: #fff;        /* on dill (pills, .selected) */
+
+    --overlay: rgba(59, 43, 34, 0.4);
+    --placeholder-bg: #F3E3CC;
+    --placeholder-fg: #C99A6B;
+    --fat-text: #A8731F;
+    --img-filter: saturate(1.1) contrast(1.02);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2375645A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+
+    --sh: none;
+    --shadow-soft: 0 8px 20px -12px rgba(86, 52, 28, 0.35);
+    --shadow-pop: 0 18px 40px -18px rgba(59, 43, 34, 0.45);
+    --shadow-berry: none;
+    --shadow-lift: none;
+    --shadow-chip: none;
+
+    --radius-s: 10px;
+    --radius-m: 16px;
+    --radius-l: 26px;
+    --radius-pill: 999px;
+    --corner-soft: 28px 28px 28px 8px;      /* pop-ups: three round corners, one tucked in */
+    --corner-panel: 22px 22px 22px 6px;     /* beige panels inside them */
+    --transition: all 0.18s ease;
+
+    --serif: "Newsreader", Georgia, serif;   /* optical size follows the font size automatically */
+    --sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Dark theme: follows the system unless the user picked light, or forced with data-theme="dark".
+   The two blocks below must stay identical. Neutral charcoal, not brown. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #161616; --card: #1F1F1E; --well: #262625; --line: #333331; --clay: #6F6C66;
+        --ink: #ECEAE6; --mute: #A6A29B;
+        --berry: #EE7A62; --berry-d: #F39C88; --berry-t: #3A2420; --berry-dark: #F39C88;
+        --dill: #86C5A3; --dill-dark: #B9DCC8; --dill-t: #1F2D26; --dill-tint: #1F2D26;
+        --amber: #E8AE4A; --straw: #C9A24E; --lake: #8FB0CB;
+        --onb: #FFF4EE; --ond: #EEF7F1; --on-dill: #EEF7F1;
+        --berry-fill: #B9472F; --berry-edge: #5E2014; --dill-fill: #2C5F47;
+        --strong: #2B2B2A; --on-strong: #ECEAE6;
+        --overlay: rgba(0, 0, 0, 0.6);
+        --placeholder-bg: #262625;
+        --placeholder-fg: #6F6C66;
+        --fat-text: #EDB45A;
+        --img-filter: saturate(1.05) brightness(0.92);
+        --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23A6A29B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+        --sh: none;
+        --shadow-soft: 0 8px 20px -12px rgba(0, 0, 0, 0.7);
+        --shadow-pop: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+        --shadow-berry: none;
+        --shadow-lift: none;
+        --shadow-chip: none;
+        --chip-line: #3E3D3A;
+    }
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #161616; --card: #1F1F1E; --well: #262625; --line: #333331; --clay: #6F6C66;
+    --ink: #ECEAE6; --mute: #A6A29B;
+    --berry: #EE7A62; --berry-d: #F39C88; --berry-t: #3A2420; --berry-dark: #F39C88;
+    --dill: #86C5A3; --dill-dark: #B9DCC8; --dill-t: #1F2D26; --dill-tint: #1F2D26;
+    --amber: #E8AE4A; --straw: #C9A24E; --lake: #8FB0CB;
+    --onb: #FFF4EE; --ond: #EEF7F1; --on-dill: #EEF7F1;
+        --berry-fill: #B9472F; --berry-edge: #5E2014; --dill-fill: #2C5F47;
+        --strong: #2B2B2A; --on-strong: #ECEAE6;
+    --overlay: rgba(0, 0, 0, 0.6);
+    --placeholder-bg: #262625;
+    --placeholder-fg: #6F6C66;
+    --fat-text: #EDB45A;
+    --img-filter: saturate(1.05) brightness(0.92);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23A6A29B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    --sh: none;
+    --shadow-soft: 0 8px 20px -12px rgba(0, 0, 0, 0.7);
+    --shadow-pop: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+    --shadow-berry: none;
+    --shadow-lift: none;
+    --shadow-chip: none;
+    --chip-line: #3E3D3A;
+}
+
+/* ===================================================================
+   Base
+   =================================================================== */
+
+html {
+    background: var(--bg);
+}
+
+body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+    font-family: var(--serif);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+}
+
+h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.25rem;
+}
+
+h5 {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--mute);
+}
+
+a {
+    color: inherit;
+}
+
+.hidden,
+[hidden] {
+    display: none !important;
+}
+
+/* What Google's icon stylesheet used to add: turns "chef_hat" into the icon */
+.material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+}
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 24;
+    user-select: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--berry);
+    outline-offset: 2px;
+}
+
+/* ---------- Buttons ---------- */
+
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0.25rem;
+    padding: 0.65rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background-color: var(--card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+/* :where keeps this at low specificity so the specific hovers below can win */
+button:where(:not(.nav-buttons, .selected)):hover {
+    background-color: var(--well);
+    border-color: var(--clay);
+}
+
+/* Selected state (course pills, tags) */
+
+.active {
+    background-color: var(--berry-t);
+    color: var(--berry-dark);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    margin: 0;
+    min-height: 2.75rem;
+    box-sizing: border-box;
+    padding: .55rem 1.25rem;
+    border: 1.5px solid var(--chip-line);
+    border-radius: 99px;
+    background: var(--card);
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+.btn:hover { background: var(--card); border-color: var(--dill); }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn .material-symbols-outlined { font-size: 1.15rem; }
+.btn.p { background: var(--berry-fill); border-color: var(--berry-fill); color: var(--onb); box-shadow: none; }
+.btn.p:hover { background: var(--berry-d); border-color: var(--berry-d); }
+
+.icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--mute);
+}
+.icon-btn:hover { background: var(--well); color: var(--ink); border-color: transparent; }
+
+/* Icon on a small white disc with a soft outline, like the save button on the cards */
+
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+
+.chip {
+    min-height: 2.5rem;
+    margin: 0;
+    padding: .4rem 1rem;
+    border: 1.5px solid var(--chip-line);
+    border-radius: 99px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: .95rem;
+    font-weight: 500;
+    transition: border-color .15s, background-color .15s;
+}
+.chip:hover { border-color: var(--dill); background: var(--card); }
+.chip[aria-pressed="true"],
+.chip[aria-pressed="true"]:hover { background: var(--dill-fill); border-color: var(--dill-fill); color: var(--ond); }
+.chip[aria-pressed="true"]::before { content: "✓ "; }
+.chip.more { border-style: dashed; color: var(--mute); }
+.chip small { margin-left: .2rem; opacity: .65; }
+
+/* Shared bits */
+.rv-muted { margin: 0; color: var(--mute); font-size: .92rem; }
+
+/* A number that just changed (followers, saves, views) gives a small pop */
+
+/* Press and hold: a gentle hint that something is about to happen */
+
+/* ---------- Forms ---------- */
+
+input {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 0.4rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-s);
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+input:focus {
+    border-color: var(--berry);
+    background-color: var(--card);
+}
+
+input::placeholder {
+    color: var(--clay);
+}
+
+input[type="checkbox"]:not(.shopping-check) {
+    width: auto;
+    margin: 0;
+    accent-color: var(--dill);
+}
+
+label {
+    color: var(--mute);
+    font-weight: 500;
+    font-size: 0.85rem;
+}
+
+select {
+    appearance: none;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 0.4rem;
+    padding: 0.75rem 2.5rem 0.75rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-s);
+    background: var(--bg) var(--select-arrow) no-repeat right 1rem center;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+select:hover {
+    border-color: var(--line);
+}
+
+select:focus,
+select:focus-visible {
+    outline: none;
+    border-color: var(--berry);
+    background-color: var(--card);
+}
+
+/* Shared text input in the new forms */
+.in-t {
+    width: 100%;
+    margin: 0;
+    padding: .7rem 1rem;
+    border: 1.5px solid var(--chip-line);
+    border-radius: 14px;
+    background: var(--card);
+}
+.in-t:focus { outline: none; border-color: var(--berry); background: var(--card); }
+select.in-t { appearance: auto; cursor: pointer; }
+
+/* On/off switch */
+
+/* Autocomplete dropdowns */
+
+/* ===================================================================
+   Header
+   =================================================================== */
+
+.top {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .85rem clamp(1rem, 3vw, 2.5rem);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+}
+
+.logo {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    color: var(--ink);
+    text-decoration: none;
+    font: 700 1.75rem/1 var(--serif);
+    letter-spacing: -.02em;
+}
+
+.search {
+    width: 100%;
+    margin: 0;
+    padding: .6rem 3.4rem .6rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: 99px;
+    background: var(--well);
+    font-family: inherit;
+    font-weight: 400;
+    text-overflow: ellipsis;
+}
+.search:focus { outline: none; border-color: var(--berry); background: var(--card); }
+
+/* "+ Add recipe" and "Sign up / Log in" */
+.add {
+    flex: none;
+    margin: 0;
+    padding: .6rem 1.1rem;
+    border: 1.5px solid var(--strong);
+    border-radius: 99px;
+    background: var(--strong);
+    color: var(--on-strong);
+    font-weight: 600;
+    white-space: nowrap;
+}
+.add:hover { background: var(--strong); opacity: .88; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .add { border-color: var(--chip-line); } }
+:root[data-theme="dark"] .add { border-color: var(--chip-line); }
+
+/* Profile menu */
+/* One item per line: with Account and privacy added, a row got crowded */   /* .modal form adds padding */
+
+/* Phones hide some top bar links, so the profile menu repeats them */
+
+@media (max-width: 760px) {
+    .top { flex-wrap: wrap; gap: .6rem .75rem; }
+    .add { margin-left: auto; }
+    .search { padding-right: 1rem; }
+}
+
+/* ===================================================================
+   Home: headline, decide card, filters
+   =================================================================== */
+
+.recipes-container {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 4vw, 2rem) 4rem;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "head decide" "filters filters";
+    align-items: center;
+    gap: 2rem 3.5rem;
+    padding: clamp(2rem, 6vw, 3.5rem) 0 1rem;
+}
+.hero > .hero-head { grid-area: head; }
+.hero > .decide { grid-area: decide; }
+.hero > .panel { grid-area: filters; }
+
+.hero h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 6vw, 4.75rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.03em;
+    max-width: 12ch;
+    text-wrap: balance;
+}
+.hero-head > p { margin: 1rem 0 0; color: var(--mute); font-size: 1.15rem; }
+
+/* "Feeling indecisive?" sits next to the button, no card around it */
+.decide {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+.decide-text { text-align: right; }
+.decide b {
+    display: block;
+    font: italic 500 1.35rem/1.2 var(--serif);
+    color: var(--dill);
+}
+.decide p { margin: .25rem 0 0; color: var(--mute); font-size: .95rem; }
+
+/* Decide for me: a real button. Clear label, an icon, a solid edge underneath that it
+   presses into. No glow, no gradient, no movement on hover. */
+.decide-btn {
+    --edge: var(--berry-edge);
+    flex: none;
+    flex-direction: column;
+    gap: .25rem;
+    width: 8.5rem;
+    height: 8.5rem;
+    margin: 0 0 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--berry-fill);
+    color: var(--onb);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    box-shadow: 0 6px 0 var(--edge);
+    transition: transform .07s ease-out, box-shadow .07s ease-out, background-color .15s;
+}
+.decide-btn .material-symbols-outlined { font-size: 1.6rem; }
+button.decide-btn:hover { background-color: color-mix(in srgb, var(--berry-fill) 90%, #000); border-color: transparent; }
+.decide-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--edge); }
+
+/* All filters in one soft panel, each row asked as a question */
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.65rem 1.9rem 1.4rem;
+    background: var(--well);
+    border-radius: 28px 28px 28px 8px;
+}
+.row {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: .6rem .9rem;
+    align-items: start;
+    padding: 0;
+}
+.row[hidden] { display: none; }
+.row > b {
+    padding-top: .45rem;
+    font: italic 500 1.2rem var(--serif);
+    color: var(--ink);
+}
+.panel-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding-top: .1rem; font-size: .9rem; color: var(--mute); }
+.panel-foot p { margin: 0; }
+.panel-foot .quiet { margin-left: auto; }
+.panel-foot .link-btn:not(.quiet) { padding-left: 0; padding-right: 0; color: var(--dill); font-weight: 600; }
+/* The scope hint text is kept up to date by hero-filters.js but v4 shows the chips alone */
+.link-btn {
+    margin: 0;
+    padding: .25rem .5rem;
+    border: 0;
+    background: none;
+    color: var(--mute);
+    font-size: .9rem;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+button.link-btn:hover { background: none; color: var(--ink); }
+
+/* My kitchen / Following / Discover (recipes.js toggles .active) */
+
+/* Tag search, always visible under the popular tags */
+.chip.more { border-style: dashed; background: transparent; color: var(--mute); }
+
+/* Calories and protein, side by side */
+
+/* ---------- Decide answer ---------- */
+
+#pick { margin-top: 2rem; }
+
+.pick {
+    display: grid;
+    grid-template-columns: minmax(0, 18rem) 1fr;
+    gap: 1.75rem;
+    padding: .9rem;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 26px;
+    animation: serve .35s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes serve { from { opacity: 0; transform: scale(.97); } }
+
+.pick-image { min-height: 11rem; overflow: hidden; border-radius: 16px; }
+.pick-image img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--img-filter); }
+
+.pick .in { display: flex; flex-direction: column; justify-content: center; gap: .7rem; padding: .8rem 1rem .8rem 0; }
+.pick h2 { margin: 0; font-size: clamp(1.9rem, 3.5vw, 2.65rem); font-weight: 600; line-height: 1; }
+.pick .btn { height: 2.9rem; padding: 0 1.4rem; border: 1.5px solid var(--chip-line); font-weight: 600; font-size: 1rem; }
+.pick .btn.p { border-color: var(--berry); }
+.pick-image { border-radius: 18px; }
+.pk { align-self: flex-start; color: var(--dill); font-size: .9rem; font-weight: 700; }
+.meta { display: flex; flex-wrap: wrap; margin: 0; color: var(--mute); font-size: 1rem; }
+.meta span + span::before { content: "·"; margin: 0 .45rem; }
+.meta span:first-child { color: var(--ink); font-weight: 700; }
+.pick .act { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .3rem; }
+
+/* ---------- Results ---------- */
+
+.results { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.4rem; margin-top: 3.5rem; }
+.results > .bar { margin: 0; }
+.results > .filtering-container { flex: 1 1 18rem; align-items: center; margin: 0; padding: 0; border: 0; }
+.results > .recipe-card-container { flex: 1 0 100%; margin-top: 1rem; }
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin: 0 0 1rem;
+}
+.bar h2 { margin: 0; font-size: clamp(1.9rem, 3.5vw, 2.4rem); font-weight: 600; }
+
+.filtering-container {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+/* Recent / Saved / Popular (recipes.js): underlined tabs */
+
+#sort-select { width: auto; margin: 0; padding-top: .5rem; padding-bottom: .5rem; border: 1.5px solid var(--chip-line); border-radius: 99px; background-color: transparent; }
+.sort-control { display: inline-flex; align-items: center; gap: .4rem; }
+.sort-control > .material-symbols-outlined { display: none; }
+
+/* ---------- Recipe cards (assets/recipe-cards.js) ---------- */
+
+.recipe-card-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    gap: 2.25rem 1.5rem;
+}
+.recipe-card-container.is-loading { opacity: .55; transition: opacity .2s; pointer-events: none; }
+
+.recipe-card {
+    position: relative;
+    height: 100%;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+.recipe-card:focus-visible { outline: 3px solid var(--berry); outline-offset: 4px; border-radius: 20px; }
+
+.recipe-image-container {
+    position: relative;
+    width: 100%;
+    height: 12.25rem;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--placeholder-bg);
+}
+.recipe-image-container > img:first-child,
+.recipe-image-container > .placeholder { transition: transform .3s ease; }
+.recipe-card:hover .recipe-image-container > img:first-child,
+.recipe-card:hover .recipe-image-container > .placeholder { transform: scale(1.04); }
+
+/* A touch more saturation makes food photos look fresher */
+.recipe-image-container > img:not(.owner-image) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: var(--img-filter);
+}
+
+.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background-color: var(--placeholder-bg);
+    color: var(--placeholder-fg);
+}
+.placeholder span { padding: 0; font-size: 3rem; }
+
+/* No photo: a soft colour per meal type instead of the same grey hat */
+[data-course] { --cc: var(--amber); }
+[data-course="dinner"] { --cc: var(--berry); }
+[data-course] .placeholder {
+    background: color-mix(in srgb, var(--cc) 22%, var(--card));
+    color: color-mix(in srgb, var(--cc) 70%, var(--ink));
+}
+
+.recipe-content { padding: .75rem .1rem 0; }
+.recipe-content h3 { margin: 0 0 .5rem; font-size: 1.35rem; line-height: 1.12; text-wrap: balance; }
+
+/* Bookmark button on a card */
+
+.card-meta {
+    margin: 0 0 .3rem;
+    font-size: .85rem;
+    color: var(--mute);
+}
+.card-meta strong { color: var(--ink); font-weight: 600; }
+
+/* Per-serving macros: calories first and strongest, then protein, carbs, fat */
+.card-macros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1rem;
+    margin: 0 0 .6rem;
+    font-size: .88rem;
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+}
+.card-macros span { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+.card-macros span::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--mc); }
+.card-macros b { color: var(--ink); font-weight: 600; }
+.card-macros .m-kcal { --mc: var(--berry); }
+.card-macros .m-protein { --mc: var(--dill); }
+.card-have { margin: 0 0 .5rem; font-size: .85rem; font-weight: 600; color: var(--dill); }
+
+.empty { grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center; color: var(--mute); }
+.empty h3 { margin: 0 0 .5rem; font-size: 1.5rem; color: var(--ink); }
+
+@media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; grid-template-areas: "head" "decide" "filters"; gap: 1.25rem; }
+    .hero h1 { max-width: none; }
+    .decide { flex-direction: column; align-items: stretch; gap: .75rem; }
+    .decide-text { text-align: left; }
+    .decide { flex-direction: row; align-items: center; justify-content: space-between; }
+    .decide-btn { width: 7rem; height: 7rem; font-size: 1rem; }
+
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .hero > *, .row > * { min-width: 0; }
+    .panel { padding: 1rem 1.1rem; border-radius: 22px 22px 22px 8px; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding: 0; }
+    .row > b { padding: 0; }
+    .pick { grid-template-columns: 1fr; }
+    .pick .in { padding: 0 .8rem .8rem; }
+}
+
+/* ===================================================================
+   Modals
+   =================================================================== */
+
+/* Low specificity so the specific titles below win */
+
+.close-button {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    margin: 0;
+    padding: 0;
+    border: 1.5px solid var(--chip-line);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--mute);
+    font: 400 1.5rem/1 var(--sans);
+    cursor: pointer;
+    transition: var(--transition);
+}
+.close-button:hover {
+    border-color: var(--dill);
+    color: var(--ink);
+}
+
+/* ===================================================================
+   Recipe view: ingredients stay put while the steps scroll
+   =================================================================== */
+.rv { padding-top: 2.5rem; }
+.is-loading .rv { opacity: .35; pointer-events: none; }
+
+.rvh { display: grid; grid-template-columns: 16rem 1fr; gap: 1.5rem 2rem; align-items: start; }
+.rvb { display: grid; grid-template-columns: 21rem 1fr; gap: 2rem; align-items: start; margin-top: 1.5rem; }
+.rvh > *, .rvb > * { min-width: 0; }                  /* long words can't push the view wider than the phone */
+.ingredients h3 { margin: 0 0 .6rem; font-size: 1.5rem; font-weight: 600; }
+
+.expanded-recipe-image { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 18px; background: var(--well); }
+.expanded-recipe-image img {
+    display: block;
+    box-sizing: border-box;
+    aspect-ratio: 4/3;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: var(--img-filter);
+}
+.expanded-recipe-image .placeholder span { font-size: 4rem; }
+
+.rv-info { display: flex; flex-direction: column; gap: .7rem; }
+
+.recipe-title {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.recipe-time { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.recipe-time-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    height: fit-content;
+    padding: .5rem 1rem;
+    border: 1.5px solid var(--chip-line);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--mute);
+    font-size: 0.8rem;
+}
+.recipe-time-section h5 { font-size: .75rem; }
+.recipe-time-section span { font-weight: 600; font-size: 1.05rem; color: var(--ink); }
+
+.recipe-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.recipe-actions .btn { padding: .55rem 1rem; }
+
+/* Ingredients column */
+.ingredients {
+    position: sticky;
+    top: .75rem;
+    max-height: calc(90vh - 2rem);
+    margin: 0;
+    padding: 1.25rem 1.4rem;
+    overflow: auto;
+    background: var(--well);
+    border-radius: var(--corner-panel);
+}
+
+/* Servings stepper and measures switch (assets/recipe-modal.js) */
+
+/* Shared by the recipe view, the add form and the filter menu */
+
+/* Recipe view: the whole row ticks off; the + adds to the shopping list */
+
+/* Nutrition */
+.macros { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.macros small { font: 400 .8rem var(--sans); color: var(--mute); }
+
+.macro-list {
+    display: flex;
+    margin-top: .5rem;
+}
+
+.macro-ring-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.macro-ring {
+    width: 110px;
+    height: 110px;
+    flex-shrink: 0;
+}
+
+/* Circles need fill:none or they render as black discs */
+.macro-ring circle {
+    fill: none;
+    stroke-width: 8;
+}
+
+.macro-ring-background { stroke: var(--line); }
+.macro-ring-protein { stroke: var(--dill); }
+.macro-ring-carbs { stroke: var(--lake); }
+.macro-ring-fat { stroke: var(--amber); }
+
+.macro-calories {
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--ink);
+}
+
+.macro-calories-label {
+    font-size: 9px;
+    font-weight: 600;
+    fill: var(--mute);
+}
+
+.macro-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.macro-legend-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.95rem;
+}
+.macro-legend-item.protein { color: var(--dill); }
+.macro-legend-item.carbs { color: var(--lake); }
+.macro-legend-item.fat { color: var(--fat-text); }
+
+.macro-label { font-weight: 500; }
+
+.macro-pct {
+    font-weight: 400;
+    font-size: 0.85em;
+    opacity: 0.85;
+}
+
+.macro-value {
+    font-weight: 600;
+    font-size: 1rem;
+    white-space: nowrap;
+}
+
+/* Steps */
+
+/* Steps read as a numbered list, not a stack of boxes */
+
+@media (max-width: 760px) {
+    .rv { padding: 2.8rem 1rem 1.5rem; }
+    .rvh, .rvb { grid-template-columns: 1fr; }
+    .ingredients { position: static; max-height: none; }
+    .recipe-actions .btn { flex: 1 1 auto; }
+}
+
+/* ===================================================================
+   Add a recipe: chooser, import from a link, and the form
+   =================================================================== */
+
+/* These windows dim the page behind them (a spread shadow, so no extra element is needed) */
+
+/* ---- Chooser ---- */
+
+/* ---- Import from a link ---- */
+
+/* ---- The form ---- */
+
+/* Each step is a beige panel, like the filters on the home page */
+
+/* Photo + title */
+
+/* Photo check messages (assets/photo-check.js) */
+
+/* Details */
+
+/* Tags: chosen ones first, then a search row, then suggestions */
+
+/* Ingredients and steps */
+
+/* Save bar stays in reach while the form scrolls */
+.save {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 calc(var(--pad) * -1);
+    padding: .9rem var(--pad);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+    .save { flex-wrap: wrap; gap: .5rem; padding-bottom: max(.9rem, env(safe-area-inset-bottom)); }
+}
+
+/* ===================================================================
+   Login / sign up
+   =================================================================== */
+
+/* ===================================================================
+   Shopping list
+   =================================================================== */
+
+/* Real checkbox stays in the DOM for keyboard and screen readers */
+
+/* ===================================================================
+   Groups
+   =================================================================== */
+.group {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .75rem 1rem; margin-bottom: .5rem; border-radius: 18px; background: var(--well);
+    transition: opacity .2s, transform .2s;
+}
+.group { align-items: flex-start; }
+.group .btn { padding: .4rem .9rem; font-size: .88rem; }
+
+/* Create group form */
+
+/* ===================================================================
+   Profile page
+   =================================================================== */
+
+/* Followers / following list */
+
+/* ===================================================================
+   Dialogs (dialog.js) and toasts (toast.js)
+   =================================================================== */
+
+.app-dialog {
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 0;                     /* keep the form flush, so only the backdrop counts as "outside" */
+    border: 0;
+    border-radius: var(--corner-soft);
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: var(--shadow-pop);
+}
+.app-dialog::backdrop { background: var(--overlay); }
+
+.app-dialog h2 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+.app-dialog p  { margin: 0; }
+.app-dialog input { padding: .6rem .9rem; border: 1.5px solid var(--chip-line); border-radius: 14px; background: var(--card); font: inherit; }
+
+.toast-container {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    pointer-events: none;           /* only the toasts themselves catch clicks */
+}
+
+.toast {
+    max-width: min(24rem, calc(100vw - 2rem));
+    padding: 0.75rem 1rem;
+    border-radius: 16px 16px 16px 4px;
+    background: var(--strong);
+    color: var(--on-strong);
+    font-weight: 500;
+    box-shadow: var(--shadow-soft);
+    cursor: pointer;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition: opacity 0.2s, transform 0.2s;
+}
+.toast-visible { opacity: 1; transform: none; }
+.toast-success { background: var(--dill-fill); color: var(--on-dill); }
+.toast-error   { background: var(--berry-d); color: #fff; }
+.toast-action { margin-left: .5rem; color: inherit; font-weight: 700; text-decoration: underline; pointer-events: auto; }
+
+/* ===================================================================
+   Weekly plan (/plan, assets/plan.js, assets/plan-dialogs.js)
+   =================================================================== */
+
+/* ---- Week summary ---- */
+
+/* Colour per nutrient: summary metrics, day totals and the little dots */
+
+/* ---- Days ---- */
+
+/* ---- Plan dialogs ---- */
+
+/* ===================================================================
+   Filter menu ("Ingredients and nutrition")
+   =================================================================== */
+
+/* Calorie / protein range: two thumbs on one track */
+
+/* ===================================================================
+   Reduced motion
+   =================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before {
+        transition: none !important;
+    }
+    .pick { animation: none; }
+    .recipe-card:hover .recipe-image-container > * { transform: none !important; }
+}
+/* ── Add recipe: "Where it's from", a website or a book ── */
+
+/* ===================================================================
+   Messages after a redirect, footer, account and legal pages
+   =================================================================== */
+
+.site-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .4rem 1.4rem;
+    margin: 3rem auto 2rem;
+    padding: 0 1rem;
+    font-size: .88rem;
+}
+.site-foot a { color: var(--mute); text-decoration: none; }
+.site-foot a:hover { color: var(--berry); text-decoration: underline; }
+
+/* Were inline style="..." attributes: the CSP forbids those (style-src without 'unsafe-inline') */

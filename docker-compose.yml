@@ -1,54 +1,99 @@
+name: kampanjmiddag
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
 services:
-  db:
-    image: postgres
-    restart: always
+  # Not called "db": FoodDecider has a "db" too, and the worker can be on both networks
+  kampanj-db:
+    <<: *service
+    image: postgres:18
     environment:
-      POSTGRES_PASSWORD: Sammydammy123
-      POSTGRES_USER: sammy
+      POSTGRES_USER: kampanj
       POSTGRES_DB: kampanjmiddag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?Set API_DB_PASSWORD in .env (see .env.example)}
     volumes:
-      - pgdata:/var/lib/postgresql/data/pgdata
+      - dbdata:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kampanj -d kampanjmiddag -h localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Fetches offers and recipes once a day. The only part that uses the LLM and a browser.
+  worker:
+    <<: *service
+    build: { context: ./backend, target: worker }
+    init: true
+    shm_size: 1gb
+    environment:
+      DATABASE_URL: postgresql://kampanj:${POSTGRES_PASSWORD}@kampanj-db:5432/kampanjmiddag
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1:8b-instruct-q4_0}
+      WILLYS_STORE_ID: ${WILLYS_STORE_ID:-2110}
+      ICA_STORE_ID: ${ICA_STORE_ID:-1004028}
+      COOP_STORE_ID: ${COOP_STORE_ID:-730400}
+      REFRESH_AT: ${REFRESH_AT:-05:30}
+    volumes:
+      - ./food_data:/data:ro          # USDA files, for the food import
+    depends_on:
+      kampanj-db: { condition: service_healthy }
+
+  api:
+    <<: *service
+    build: { context: ./backend, target: api }
+    environment:
+      DATABASE_URL: postgresql://kampanj_api:${API_DB_PASSWORD}@kampanj-db:5432/kampanjmiddag
+    depends_on:
+      kampanj-db: { condition: service_healthy }
+
+  web:
+    <<: *service
+    image: nginx:1.29-alpine
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8090}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend:/usr/share/nginx/html:ro
+    networks:
+      default:
+        aliases: [php, php_app]       # the names the existing tunnel config may point at
+    depends_on: [api]
 
   cloudflared:
+    <<: *service
+    profiles: [tunnel]
     image: cloudflare/cloudflared:latest
-    container_name: cloudflared
-    command: tunnel run kampanjmiddag
+    command: tunnel --no-autoupdate run ${CLOUDFLARED_TUNNEL:-kampanjmiddag}
     volumes:
-      - /home/samign/.cloudflared:/home/nonroot/.cloudflared
-    restart: unless-stopped
+      - ${CLOUDFLARED_DIR:-/home/samign/.cloudflared}:/home/nonroot/.cloudflared:ro
+    depends_on: [web]
 
-  php:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: php_app
-    restart: always
+  ollama:
+    <<: *service
+    profiles: [ollama]
+    image: ollama/ollama:latest
     volumes:
-      - .:/var/www/html
-    depends_on:
-      - db
+      - ollama:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
 
   adminer:
+    <<: *service
+    profiles: [tools]
     image: adminer
-    restart: always
-    ports:
-      - 8080:8080
-
-  pythonjob:
-    shm_size: '1gb'
-    build:
-      context: .
-      dockerfile: Dockerfile.python
-    depends_on:
-      - db
     environment:
-      DB_NAME: kampanjmiddag
-      DB_USER: sammy
-      DB_PASS: Sammydammy123
-      DB_HOST: db
-      PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS: '1'
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-    restart: "no"
+      ADMINER_DEFAULT_SERVER: kampanj-db
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8091}:8080"
+
 volumes:
-  pgdata:
-    driver: local
+  dbdata:
+  ollama:
