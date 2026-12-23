@@ -1,0 +1,17 @@
+FROM mcr.microsoft.com/playwright/python:v1.55.0-jammy
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+RUN playwright install --with-deps
+
+COPY KampanjBackend.py .
+COPY Handledb.py .
+
+# Create start script properly with newlines
+RUN printf '#!/bin/sh\npython Handledb.py && python KampanjBackend.py\n' > start.sh \
+    && chmod +x /app/start.sh
+
+CMD ["/app/start.sh"]

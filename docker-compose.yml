@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: Sammydammy123
+      POSTGRES_USER: sammy
+      POSTGRES_DB: kampanjmiddag
+    volumes:
+      - pgdata:/var/lib/postgresql/data/pgdata
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    command: tunnel run kampanjmiddag
+    volumes:
+      - /home/samign/.cloudflared:/home/nonroot/.cloudflared
+    restart: unless-stopped
+
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: php_app
+    restart: always
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8080:8080
+
+  pythonjob:
+    shm_size: '1gb'
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    depends_on:
+      - db
+    environment:
+      DB_NAME: kampanjmiddag
+      DB_USER: sammy
+      DB_PASS: Sammydammy123
+      DB_HOST: db
+      PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    restart: "no"
+volumes:
+  pgdata:
+    driver: local

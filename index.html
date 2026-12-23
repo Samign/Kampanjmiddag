@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="sv">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mat På Rea - Receptfinnare</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        (() => {
+            const prefersDarkScheme = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (prefersDarkScheme) {
+                const saved = localStorage.getItem("theme");
+                const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                const useDark = saved ? saved === "dark" : prefersDark;
+                if (useDark) document.documentElement.classList.add("dark");
+            }
+        })();
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="title-mode-container"> 
+                <div class="slider-container">
+                    <label class="switch">
+                        <input id="mode-switch" type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                    <p class="mode-text">Light mode</p>
+                </div>
+                <h1 class="website-title">Kampanjmiddag</h1>
+                <div class="credit">
+                    <p>Developed by </p>
+                    <a target="_blank" href="https://www.linkedin.com/in/samuelignell/">Samuel Ignell</a>
+                </div>
+            </div>
+            <p class="subtitle">Hitta recept med ingredienser på erbjudande</p>
+        </header>
+
+        <section>
+            <h2 class="section-title">Välj matvarubutiker</h2>
+            <div class="store-selection-container">
+                <div class="store-selection">
+                    <button id="inactive" data-store="citygross" class="store-button store-logo-inactive">
+                        <img src="Images/citygross-logo.png" alt="Citygross Logo" class="store-logo">
+                    </button>
+                    <a href="https://www.citygross.se/matvaror/veckans-erbjudande" target="_blank" class="website-ref">
+                        <img src="Images/external-website.png" alt="Externa erbjudanden">
+                        Se erbjudanden
+                    </a>
+                </div>
+
+                <div class="store-selection">
+                    <button id="inactive" data-store="ica" class="store-button store-logo-inactive">
+                        <img src="Images/ica-logo.png" alt="Ica Logo" class="store-logo">
+                    </button>
+                    <a href="https://www.ica.se/erbjudanden/" target="_blank" class="website-ref">
+                        <img src="Images/external-website.png" alt="Externa erbjudanden">
+                        Se erbjudanden
+                    </a>
+                </div>
+
+                <div class="store-selection">
+                    <button id="inactive" data-store="willys" class="store-button store-logo-inactive">
+                        <img src="Images/willys-logo.jpg" alt="Willys Logo" class="store-logo">
+                    </button>
+                    <a href="https://www.willys.se/erbjudanden/butik" target="_blank" class="website-ref">
+                        <img src="Images/external-website.png" alt="Externa erbjudanden">
+                        Se erbjudanden
+                    </a>
+                </div>
+
+                <div class="store-selection">
+                    <button id="inactive" data-store="coop" class="store-button store-logo-inactive">
+                        <img src="Images/coop-logo.png" alt="Coop Logo" class="store-logo">
+                    </button>
+                    <a href="https://www.coop.se/butiker-erbjudanden/" target="_blank" class="website-ref">
+                        <img src="Images/external-website.png" alt="Externa erbjudanden">
+                        Se erbjudanden
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <div class="main-ingredient-search-container">
+            <div class="ingredient-selection">
+                <h2 class="recipes-title">Huvudingrediens</h2>
+                <fieldset id="ingredient-list-fieldset" class="ingredient-list-fieldset">
+                    <legend>
+                        <form action="mainingredient-search">
+                            <div class="input-field">
+                                <i class="fa fa-search"></i>
+                                <input class="ingredient-search" type="text" id="search" placeholder="Sök ingrediens...">
+                                <button type="button" class="select-button" data-mode="select">Markera alla</button>
+                            </div>
+                        </form>
+                    </legend>
+                    <div id="ingredient-list" class="ingredient-list">
+        
+                    </div>
+                </fieldset>
+                <div class="action-buttons">
+                    <button id="randomize-button" class="randomize-button">
+                        <i class="fas fa-random"></i> Slumpmässig ingrediens
+                    </button>
+                    <button id="search-button" class="search-button">
+                        <i class="fas fa-search"></i> Sök recept
+                    </button>
+                </div>
+            </div>
+        
+            <div class="main-recipe-container">
+                <h2 class="recipes-title">Utvalda recept</h2>
+                <div class="recipes-container" id="featured-container">
+                    <p class="no-recipes-message"> Välj en huvudingrediens</p>
+                </div>
+            </div>
+        </div>
+
+
+        <section>
+            <h2 class="section-title">Alla recept med valda ingredienser</h2>
+            <div class="recipes-container" id="recipes-container">
+                <!-- Skeleton loading placeholders -->
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-image"></div>
+                    <div class="skeleton skeleton-title"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-image"></div>
+                    <div class="skeleton skeleton-title"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-image"></div>
+                    <div class="skeleton skeleton-title"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="toast" class="toast">
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
