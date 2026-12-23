@@ -1,4 +1,4 @@
-import { STORE_NAMES, escapeHtml, icon, priceText, safeUrl } from './util.js';
+import { STORE_NAMES, escapeHtml, icon, priceText, safeUrl, tagHtml } from './util.js';
 
 const list = document.getElementById('offers');
 const count = document.getElementById('offer-count');
@@ -14,18 +14,17 @@ const fold = (text) => text.toLowerCase().normalize('NFC')
     .replace(/[^\u0000-\u007Fåäö]/g, (c) => c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
 
 function offerHtml(offer) {
-    const { now, before } = priceText(offer);
-    const discount = offer.regular_price > offer.price ? Math.round((1 - offer.price / offer.regular_price) * 100) : 0;
+    const { before } = priceText(offer);
+    const discount = before ? Math.round((1 - offer.price / offer.regular_price) * 100) : 0;
     const store = STORE_NAMES[offer.store];
-    const info = [store, offer.brand, offer.size].filter(Boolean).map(escapeHtml).join(' · ');
     return `<li class="offer">
-        <label title="${escapeHtml(offer.name)}${before ? ` (ord. ${before})` : ''}">
+        <label title="${escapeHtml([offer.name, offer.brand, offer.size].filter(Boolean).join(', '))}">
             <input type="checkbox" value="${offer.id}" ${picked.has(offer.id) ? 'checked' : ''}>
             <span class="offer-text">
                 <span class="offer-name">${escapeHtml(offer.name)}</span>
-                <span class="offer-info"><b>${escapeHtml(now)}</b>${offer.member_only ? ' (medlem)' : ''} · ${info}</span>
+                <span class="offer-info">${store}${offer.member_only ? ', medlem' : ''}${discount ? `, −${discount} %` : ''}</span>
             </span>
-            ${discount ? `<span class="discount">−${discount}%</span>` : ''}
+            ${tagHtml(offer)}
         </label>
         <a class="offer-link" href="${safeUrl(offer.url)}" target="_blank" rel="noopener" aria-label="Visa ${escapeHtml(offer.name)} hos ${store}">${icon('open_in_new')}</a>
     </li>`;
@@ -46,7 +45,7 @@ export function render() {
 
 function showCount(shown = list.querySelectorAll('.offer').length) {
     count.textContent = picked.size ? `${picked.size} ${picked.size === 1 ? 'vara vald' : 'varor valda'}`
-        : `${shown} ${shown === 1 ? 'vara' : 'varor'} på kampanj. Välj några, eller bläddra bland alla recept nedan.`;
+        : `${shown} ${shown === 1 ? 'vara' : 'varor'} på kampanj`;
     clear.hidden = !picked.size;
 }
 
@@ -66,7 +65,7 @@ export function initOffers(onPick) {
     });
     search.addEventListener('input', render);
     groups.addEventListener('click', (e) => {
-        const chip = e.target.closest('.chip');
+        const chip = e.target.closest('.kind');
         if (!chip) return;
         chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') !== 'true');
         render();

@@ -6,7 +6,7 @@ import { STORE_NAMES, debounce, storage } from './util.js';
 
 const PAGE = 24;
 const $ = (id) => document.getElementById(id);
-const stores = [...document.querySelectorAll('#stores .chip')];
+const stores = [...document.querySelectorAll('#stores .store')];
 
 let shown = 0;
 let total = 0;
@@ -131,7 +131,7 @@ function initStores() {
     saved = Array.isArray(saved) ? saved.filter((s) => s in STORE_NAMES) : [];
     if (saved.length) stores.forEach((b) => b.setAttribute('aria-pressed', saved.includes(b.dataset.store)));
     $('stores').addEventListener('click', async (e) => {
-        const chip = e.target.closest('.chip');
+        const chip = e.target.closest('.store');
         if (!chip) return;
         const on = chip.getAttribute('aria-pressed') === 'true';
         if (on && activeStores().length === 1) return toast.info('Välj minst en butik.');

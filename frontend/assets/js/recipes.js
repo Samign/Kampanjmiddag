@@ -1,4 +1,4 @@
-import { STORE_NAMES, escapeHtml, icon, kr, minutes, priceText, safeUrl } from './util.js';
+import { STORE_NAMES, escapeHtml, icon, kr, minutes, priceText, safeUrl, tagHtml } from './util.js';
 
 const image = (recipe) => (safeUrl(recipe.image_url)
     ? `<img src="${safeUrl(recipe.image_url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
@@ -21,9 +21,9 @@ const onSale = (r) => `${r.matched} av ${r.total} ingredienser på kampanj`;
 
 export const cardHtml = (r) => `
     <article class="recipe-card" data-course="dinner">
-        <div class="recipe-image-container" data-photo>${image(r)}${saving(r) ? `<span class="saving-badge">${saving(r)}</span>` : ''}</div>
+        <div class="recipe-image-container" data-photo>${image(r)}${saving(r) ? `<span class="tag tag-saving"><small>Spara</small> ${Math.round(r.savings)}<small> kr</small></span>` : ''}</div>
         <div class="recipe-content">
-            <p class="card-meta">${[r.minutes && `<strong>${minutes(r.minutes)}</strong>`, r.servings && `${r.servings} portioner`].filter(Boolean).join(' · ')}</p>
+            <p class="card-meta">${[r.minutes && `<strong>${minutes(r.minutes)}</strong>`, r.servings && `${r.servings} portioner`].filter(Boolean).join(', ')}</p>
             <h3><button type="button" class="card-open" data-id="${r.id}">${escapeHtml(r.title)}</button></h3>
             <p class="card-have">${onSale(r)}</p>
             ${macros(r)}
@@ -33,16 +33,14 @@ export const cardHtml = (r) => `
 export const skeletonHtml = '<div class="skeleton" aria-hidden="true"><div class="recipe-image-container"></div><i></i><i></i></div>'.repeat(6);
 
 export const pickHtml = (r) => `
-    <div class="pick" data-course="dinner">
-        <div class="pick-image" data-photo>${image(r)}</div>
-        <div class="in">
-            <span class="pk">Vad sägs om…</span>
-            <h2>${escapeHtml(r.title)}</h2>
-            <p class="meta">${[r.minutes && minutes(r.minutes), r.reliable && r.kcal && `${Math.round(r.kcal)} kcal`, saving(r), onSale(r)]
-                .filter(Boolean).map((f) => `<span>${f}</span>`).join('')}</p>
-            <div class="act">
-                <button type="button" class="btn p" data-id="${r.id}">Ja, visa receptet</button>
-                <button type="button" class="btn" data-again>Nej, ett annat</button>
+    <div class="suggestion">
+        <div class="suggestion-image" data-photo>${image(r)}</div>
+        <div>
+            <h3>${escapeHtml(r.title)}</h3>
+            <p>${[r.minutes && minutes(r.minutes), onSale(r), saving(r) && saving(r).toLowerCase()].filter(Boolean).join(', ')}</p>
+            <div class="suggestion-actions">
+                <button type="button" class="btn p" data-id="${r.id}">Visa receptet</button>
+                <button type="button" class="btn" data-again>Ett annat</button>
             </div>
         </div>
     </div>`;
@@ -86,11 +84,12 @@ function nutritionHtml(r) {
 
 function lineHtml({ raw, offer }) {
     if (!offer) return `<li>${escapeHtml(raw)}</li>`;
-    const { now, before } = priceText(offer);
+    const { before } = priceText(offer);
     return `<li>${escapeHtml(raw)}
         <a class="deal" href="${safeUrl(offer.url)}" target="_blank" rel="noopener">
-            ${escapeHtml(offer.name)}, ${escapeHtml(now)} ${before ? `<small>ord. ${before}</small>` : ''}
-            <small>${STORE_NAMES[offer.store]}${offer.member_only ? ', medlemspris' : ''}</small>
+            ${tagHtml(offer)}
+            <span><span class="deal-name">${escapeHtml(offer.name)}</span>
+            <small>${STORE_NAMES[offer.store]}${offer.member_only ? ', medlemspris' : ''}${before ? `, ord. ${before}` : ''}</small></span>
         </a></li>`;
 }
 
