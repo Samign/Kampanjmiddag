@@ -75,7 +75,7 @@ function ringHtml(r) {
 
 function nutritionHtml(r) {
     if (!r.servings) return '<p class="rv-muted">Receptet anger inte antal portioner, så värdena går inte att räkna ut.</p>';
-    if (!r.reliable) return `<p class="rv-muted">Näringsdata saknas för en stor del av receptet (${r.counted} av ${r.total} ingredienser kunde räknas), så vi visar inga siffror.</p>`;
+    if (!r.reliable) return `<p class="rv-muted">Näringsdata saknas för en stor del av receptet (${r.counted} av ${r.total} ingredienser kunde räknas), därför visas inga siffror.</p>`;
     const missing = r.total - r.counted;
     return `${ringHtml(r)}<p class="rv-muted">Uppskattat. ${missing
         ? `${missing} av ${r.total} ingredienser saknar mängd eller näringsdata och är inte medräknade, så de verkliga värdena är högre.`
