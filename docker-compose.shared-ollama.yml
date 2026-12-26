@@ -1,0 +1,10 @@
+# Lets the worker use FoodDecider's Ollama (http://ollama:11434 on its network). Only the worker joins.
+# Switched on with COMPOSE_FILE in .env.
+services:
+  worker:
+    networks: [default, fooddecider]
+
+networks:
+  fooddecider:
+    name: recipe_network
+    external: true
