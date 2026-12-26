@@ -17,7 +17,10 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 COPY requirements.txt requirements-worker.txt ./
 RUN pip install -r requirements-worker.txt
 # Only the headless build of Chromium, not all three browsers
-RUN playwright install --with-deps --only-shell chromium
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && playwright install --with-deps --only-shell chromium \
+    && rm -rf /var/lib/apt/lists/*
 COPY app ./app
 USER app
 CMD ["python", "-m", "app.worker"]
