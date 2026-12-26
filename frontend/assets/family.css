@@ -1,5 +1,5 @@
-/* FoodDecider's design: its src/assets/style.css without the rules this site has no elements for.
-   Change shared looks there first; what is only for this site goes in site.css. */
+/* The base shared with FoodDecider: its style.css without the rules this site has no elements for.
+   This site's own look, colours included, is in site.css. */
 
 /* Fonts are served from this site (assets/fonts/), not from Google: loading them from
    fonts.googleapis.com sent every visitor's IP address to Google (GDPR; see privacy.php).
@@ -316,23 +316,7 @@ button:where(:not(.nav-buttons, .selected)):hover {
 .btn.p { background: var(--berry-fill); border-color: var(--berry-fill); color: var(--onb); box-shadow: none; }
 .btn.p:hover { background: var(--berry-d); border-color: var(--berry-d); }
 
-.icon-btn {
-    display: inline-grid;
-    place-items: center;
-    width: 2.2rem;
-    height: 2.2rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: var(--mute);
-}
-.icon-btn:hover { background: var(--well); color: var(--ink); border-color: transparent; }
-
 /* Icon on a small white disc with a soft outline, like the save button on the cards */
-
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 
 .chip {
     min-height: 2.5rem;
@@ -425,16 +409,6 @@ select:focus-visible {
 }
 
 /* Shared text input in the new forms */
-.in-t {
-    width: 100%;
-    margin: 0;
-    padding: .7rem 1rem;
-    border: 1.5px solid var(--chip-line);
-    border-radius: 14px;
-    background: var(--card);
-}
-.in-t:focus { outline: none; border-color: var(--berry); background: var(--card); }
-select.in-t { appearance: auto; cursor: pointer; }
 
 /* On/off switch */
 
@@ -454,16 +428,6 @@ select.in-t { appearance: auto; cursor: pointer; }
     padding: .85rem clamp(1rem, 3vw, 2.5rem);
     background: var(--bg);
     border-bottom: 1px solid var(--line);
-}
-
-.logo {
-    display: flex;
-    flex-direction: column;
-    flex: none;
-    color: var(--ink);
-    text-decoration: none;
-    font: 700 1.75rem/1 var(--serif);
-    letter-spacing: -.02em;
 }
 
 .search {
@@ -510,84 +474,12 @@ select.in-t { appearance: auto; cursor: pointer; }
    Home: headline, decide card, filters
    =================================================================== */
 
-.recipes-container {
-    max-width: 78rem;
-    margin: 0 auto;
-    padding: 0 clamp(1rem, 4vw, 2rem) 4rem;
-}
-
-.hero {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas: "head decide" "filters filters";
-    align-items: center;
-    gap: 2rem 3.5rem;
-    padding: clamp(2rem, 6vw, 3.5rem) 0 1rem;
-}
-.hero > .hero-head { grid-area: head; }
-.hero > .decide { grid-area: decide; }
-.hero > .panel { grid-area: filters; }
-
-.hero h1 {
-    margin: 0;
-    font-size: clamp(2.6rem, 6vw, 4.75rem);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -.03em;
-    max-width: 12ch;
-    text-wrap: balance;
-}
-.hero-head > p { margin: 1rem 0 0; color: var(--mute); font-size: 1.15rem; }
-
 /* "Feeling indecisive?" sits next to the button, no card around it */
-.decide {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-}
-.decide-text { text-align: right; }
-.decide b {
-    display: block;
-    font: italic 500 1.35rem/1.2 var(--serif);
-    color: var(--dill);
-}
-.decide p { margin: .25rem 0 0; color: var(--mute); font-size: .95rem; }
 
 /* Decide for me: a real button. Clear label, an icon, a solid edge underneath that it
    presses into. No glow, no gradient, no movement on hover. */
-.decide-btn {
-    --edge: var(--berry-edge);
-    flex: none;
-    flex-direction: column;
-    gap: .25rem;
-    width: 8.5rem;
-    height: 8.5rem;
-    margin: 0 0 6px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--berry-fill);
-    color: var(--onb);
-    font-size: 1.1rem;
-    font-weight: 700;
-    line-height: 1.15;
-    text-align: center;
-    box-shadow: 0 6px 0 var(--edge);
-    transition: transform .07s ease-out, box-shadow .07s ease-out, background-color .15s;
-}
-.decide-btn .material-symbols-outlined { font-size: 1.6rem; }
-button.decide-btn:hover { background-color: color-mix(in srgb, var(--berry-fill) 90%, #000); border-color: transparent; }
-.decide-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--edge); }
 
 /* All filters in one soft panel, each row asked as a question */
-.panel {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    padding: 1.65rem 1.9rem 1.4rem;
-    background: var(--well);
-    border-radius: 28px 28px 28px 8px;
-}
 .row {
     display: grid;
     grid-template-columns: 7.5rem 1fr;
@@ -601,10 +493,6 @@ button.decide-btn:hover { background-color: color-mix(in srgb, var(--berry-fill)
     font: italic 500 1.2rem var(--serif);
     color: var(--ink);
 }
-.panel-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding-top: .1rem; font-size: .9rem; color: var(--mute); }
-.panel-foot p { margin: 0; }
-.panel-foot .quiet { margin-left: auto; }
-.panel-foot .link-btn:not(.quiet) { padding-left: 0; padding-right: 0; color: var(--dill); font-weight: 600; }
 /* The scope hint text is kept up to date by hero-filters.js but v4 shows the chips alone */
 .link-btn {
     margin: 0;
@@ -641,44 +529,15 @@ button.link-btn:hover { background: none; color: var(--ink); }
 }
 @keyframes serve { from { opacity: 0; transform: scale(.97); } }
 
-.pick-image { min-height: 11rem; overflow: hidden; border-radius: 16px; }
-.pick-image img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--img-filter); }
-
 .pick .in { display: flex; flex-direction: column; justify-content: center; gap: .7rem; padding: .8rem 1rem .8rem 0; }
 .pick h2 { margin: 0; font-size: clamp(1.9rem, 3.5vw, 2.65rem); font-weight: 600; line-height: 1; }
 .pick .btn { height: 2.9rem; padding: 0 1.4rem; border: 1.5px solid var(--chip-line); font-weight: 600; font-size: 1rem; }
 .pick .btn.p { border-color: var(--berry); }
-.pick-image { border-radius: 18px; }
-.pk { align-self: flex-start; color: var(--dill); font-size: .9rem; font-weight: 700; }
 .meta { display: flex; flex-wrap: wrap; margin: 0; color: var(--mute); font-size: 1rem; }
 .meta span + span::before { content: "·"; margin: 0 .45rem; }
 .meta span:first-child { color: var(--ink); font-weight: 700; }
-.pick .act { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .3rem; }
 
 /* ---------- Results ---------- */
-
-.results { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.4rem; margin-top: 3.5rem; }
-.results > .bar { margin: 0; }
-.results > .filtering-container { flex: 1 1 18rem; align-items: center; margin: 0; padding: 0; border: 0; }
-.results > .recipe-card-container { flex: 1 0 100%; margin-top: 1rem; }
-
-.bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: .5rem 1rem;
-    margin: 0 0 1rem;
-}
-.bar h2 { margin: 0; font-size: clamp(1.9rem, 3.5vw, 2.4rem); font-weight: 600; }
-
-.filtering-container {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--line);
-}
 
 /* Recent / Saved / Popular (recipes.js): underlined tabs */
 
@@ -777,16 +636,7 @@ button.link-btn:hover { background: none; color: var(--ink); }
 .empty h3 { margin: 0 0 .5rem; font-size: 1.5rem; color: var(--ink); }
 
 @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; grid-template-areas: "head" "decide" "filters"; gap: 1.25rem; }
-    .hero h1 { max-width: none; }
-    .decide { flex-direction: column; align-items: stretch; gap: .75rem; }
-    .decide-text { text-align: left; }
-    .decide { flex-direction: row; align-items: center; justify-content: space-between; }
-    .decide-btn { width: 7rem; height: 7rem; font-size: 1rem; }
-
-    .hero { grid-template-columns: minmax(0, 1fr); }
-    .hero > *, .row > * { min-width: 0; }
-    .panel { padding: 1rem 1.1rem; border-radius: 22px 22px 22px 8px; }
+     .row > * { min-width: 0; }
     .row { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding: 0; }
     .row > b { padding: 0; }
     .pick { grid-template-columns: 1fr; }
@@ -1134,17 +984,5 @@ button.link-btn:hover { background: none; color: var(--ink); }
 /* ===================================================================
    Messages after a redirect, footer, account and legal pages
    =================================================================== */
-
-.site-foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .4rem 1.4rem;
-    margin: 3rem auto 2rem;
-    padding: 0 1rem;
-    font-size: .88rem;
-}
-.site-foot a { color: var(--mute); text-decoration: none; }
-.site-foot a:hover { color: var(--berry); text-decoration: underline; }
 
 /* Were inline style="..." attributes: the CSP forbids those (style-src without 'unsafe-inline') */

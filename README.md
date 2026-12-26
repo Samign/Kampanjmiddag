@@ -1,7 +1,7 @@
 # Kampanjmiddag
 
 Dinner recipes built on what's on offer at ICA, Willys, Coop and City Gross, with savings and nutrition per serving.
-Design, ingredient parser and nutrition come from [FoodDecider](https://github.com/Samign/Foodddecider).
+A sibling of FoodDecider: the ingredient parser and nutrition come from [FoodDecider](https://github.com/Samign/Foodddecider).
 
 ```
 shops ─┐                                  ┌─ api (FastAPI, read only) ─ web (nginx, static site) ─ tunnel
@@ -68,7 +68,7 @@ docker compose --profile tools up -d adminer
 | `backend/app/recipes.py` | finds and reads recipes |
 | `backend/app/nutrition/` | FoodDecider's nutrition, ported from PHP |
 | `backend/app/parsing/` | FoodDecider's parser files, unchanged |
-| `frontend/assets/fooddecider.css` | FoodDecider's stylesheet, trimmed; `site.css` holds what's specific here |
+| `frontend/assets/site.css` | this site's own look; `family.css` is the base shared with FoodDecider (fonts, icons, recipe view, nutrition ring) |
 
 After changing `vocabulary.py`, rebuild and run
 `docker compose exec worker python -c "from app.db import connect; from app.recipes import recalculate; recalculate(connect(autocommit=True))"`.

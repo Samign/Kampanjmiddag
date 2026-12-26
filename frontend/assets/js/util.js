@@ -23,6 +23,13 @@ export function priceText(offer) {
     };
 }
 
+/** The shelf label: "19,90", "2 för 30" or "69 /kg", with the price as the big thing. */
+export function tagHtml(offer) {
+    const bundle = offer.min_qty > 1 && /^(.*för) (.+?) kr$/.exec(offer.label ?? '');
+    const [small, big] = bundle ? [bundle[1], bundle[2]] : ['', kr(offer.price).slice(0, -3)];
+    return `<span class="tag">${small ? `<small>${escapeHtml(small)}</small> ` : ''}${escapeHtml(big)}<small>${offer.price_unit === 'kg' ? ' kr/kg' : ' kr'}</small></span>`;
+}
+
 export function storage(key, value) {
     try {
         if (value === undefined) return localStorage.getItem(key);

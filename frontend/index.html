@@ -5,79 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kampanjmiddag – middag på veckans erbjudanden</title>
     <meta name="description" content="Hitta middagsrecept som använder det som är på kampanj hos ICA, Willys, Coop och City Gross, med näringsvärden per portion.">
-    <meta name="theme-color" content="#FBF6EF" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#0F4550" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0A2A31" media="(prefers-color-scheme: dark)">
     <link rel="icon" href="/assets/images/icon.svg" type="image/svg+xml">
     <script src="/assets/js/theme-init.js"></script>
     <link rel="preload" href="/assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/assets/fooddecider.css">
+    <link rel="stylesheet" href="/assets/family.css">
     <link rel="stylesheet" href="/assets/site.css">
     <script type="module" src="/assets/js/main.js"></script>
 </head>
 <body>
-    <header class="top">
-        <a href="/" class="logo">Kampanjmiddag</a>
-        <p class="updated" id="updated" role="status"></p>
-        <button type="button" class="icon-btn" id="theme" aria-label="Byt mellan ljust och mörkt läge">
-            <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
-        </button>
-    </header>
-
-    <main class="recipes-container">
-        <div class="hero">
-            <div class="hero-head">
-                <h1>Middag på veckans kampanjer</h1>
-                <p>Välj butik och det som lockar, så får du recepten där du sparar mest.</p>
-            </div>
-            <div class="decide">
-                <div class="decide-text">
-                    <b>Svårt att bestämma sig?</b>
-                    <p>Vi väljer åt dig.</p>
-                </div>
-                <button type="button" class="decide-btn" id="surprise">
-                    <span class="material-symbols-outlined" aria-hidden="true">shuffle</span>Överraska mig
-                </button>
-            </div>
-
-            <div class="panel">
-                <div class="row">
-                    <b id="stores-label">Var handlar du?</b>
-                    <div class="chips" id="stores" role="group" aria-labelledby="stores-label">
-                        <button type="button" class="chip store" data-store="ica" aria-pressed="true"><img src="/assets/images/ica-logo.png" alt="">ICA</button>
-                        <button type="button" class="chip store" data-store="willys" aria-pressed="true"><img src="/assets/images/willys-logo.jpg" alt="">Willys</button>
-                        <button type="button" class="chip store" data-store="coop" aria-pressed="true"><img src="/assets/images/coop-logo.png" alt="">Coop</button>
-                        <button type="button" class="chip store" data-store="citygross" aria-pressed="true"><img src="/assets/images/citygross-logo.png" alt="">City Gross</button>
-                    </div>
-                </div>
-                <div class="row">
-                    <b id="offers-label">Vad är du sugen på?</b>
-                    <div>
-                        <div class="offer-tools">
-                            <input type="search" class="in-t offer-search" id="offer-search" placeholder="Sök vara, t.ex. lax" aria-label="Sök bland varorna" autocomplete="off">
-                            <div class="chips" id="groups" role="group" aria-label="Typ av vara">
-                                <button type="button" class="chip" data-group="protein" aria-pressed="false">Protein</button>
-                                <button type="button" class="chip" data-group="vegetable" aria-pressed="false">Frukt &amp; grönt</button>
-                                <button type="button" class="chip" data-group="carbohydrate" aria-pressed="false">Kolhydrater</button>
-                                <button type="button" class="chip" data-group="dairy" aria-pressed="false">Mejeri</button>
-                                <button type="button" class="chip" data-group="pantry" aria-pressed="false">Skafferi</button>
-                            </div>
-                        </div>
-                        <ul class="offers" id="offers" aria-labelledby="offers-label" aria-busy="true"></ul>
-                    </div>
-                </div>
-                <div class="panel-foot">
-                    <p id="offer-count"></p>
-                    <button type="button" class="link-btn quiet" id="clear" hidden>Rensa valda varor</button>
-                </div>
+    <header class="masthead">
+        <div class="wide masthead-row">
+            <p class="brand"><a href="/">Kampanjmiddag</a> <span class="from">från <a href="https://fooddecider.com">FoodDecider</a></span></p>
+            <p class="updated" id="updated" role="status"></p>
+            <button type="button" class="theme-btn" id="theme" aria-label="Byt mellan ljust och mörkt läge">
+                <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+            </button>
+        </div>
+        <div class="wide pitch">
+            <h1>Laga middag på det som är billigt i veckan</h1>
+            <div class="stores" id="stores" role="group" aria-label="Butiker">
+                <button type="button" class="store" data-store="ica" aria-pressed="true"><img src="/assets/images/ica-logo.png" alt="">ICA</button>
+                <button type="button" class="store" data-store="willys" aria-pressed="true"><img src="/assets/images/willys-logo.jpg" alt="">Willys</button>
+                <button type="button" class="store" data-store="coop" aria-pressed="true"><img src="/assets/images/coop-logo.png" alt="">Coop</button>
+                <button type="button" class="store" data-store="citygross" aria-pressed="true"><img src="/assets/images/citygross-logo.png" alt="">City Gross</button>
             </div>
         </div>
+    </header>
 
-        <div id="pick" aria-live="polite"></div>
+    <main class="wide aisle">
+        <section class="shelf" aria-labelledby="shelf-title">
+            <h2 id="shelf-title">Veckans varor</h2>
+            <input type="search" class="shelf-search" id="offer-search" placeholder="Sök vara, t.ex. lax" aria-label="Sök bland varorna" autocomplete="off">
+            <div class="kinds" id="groups" role="group" aria-label="Typ av vara">
+                <button type="button" class="kind" data-group="protein" aria-pressed="false">Protein</button>
+                <button type="button" class="kind" data-group="vegetable" aria-pressed="false">Frukt &amp; grönt</button>
+                <button type="button" class="kind" data-group="carbohydrate" aria-pressed="false">Kolhydrater</button>
+                <button type="button" class="kind" data-group="dairy" aria-pressed="false">Mejeri</button>
+                <button type="button" class="kind" data-group="pantry" aria-pressed="false">Skafferi</button>
+            </div>
+            <ul class="offers" id="offers" aria-labelledby="shelf-title" aria-busy="true"></ul>
+            <div class="shelf-foot">
+                <p id="offer-count"></p>
+                <button type="button" class="link-btn" id="clear" hidden>Rensa</button>
+            </div>
+        </section>
 
-        <section class="results" aria-labelledby="count">
-            <div class="bar"><h2 id="count" role="status">Recept</h2></div>
-            <div class="filtering-container">
-                <span></span>
+        <section class="menu" aria-labelledby="count">
+            <div class="menu-bar">
+                <h2 id="count" role="status">Recept</h2>
+                <button type="button" class="btn" id="surprise"><span class="material-symbols-outlined" aria-hidden="true">shuffle</span>Överraska mig</button>
                 <label class="sort-control" for="sort-select">Sortera
                     <select id="sort-select">
                         <option value="savings">Störst besparing</option>
@@ -88,6 +66,7 @@
                     </select>
                 </label>
             </div>
+            <div id="pick" aria-live="polite"></div>
             <div class="recipe-card-container" id="recipes"></div>
             <button type="button" class="btn more-recipes" id="more" hidden>Visa fler recept</button>
         </section>
@@ -97,9 +76,12 @@
 
     <noscript><p class="empty">Sidan behöver JavaScript för att visa recepten.</p></noscript>
 
-    <footer class="site-foot">
-        <span>Priserna hämtas från butikernas webbplatser och kan ha ändrats. Näringsvärden är uppskattade.</span>
-        <a href="https://www.linkedin.com/in/samuelignell/" target="_blank" rel="noopener">Av Samuel Ignell</a>
+    <footer class="foot">
+        <div class="wide">
+            <p><strong>Kampanjmiddag</strong> är en syskonsajt till <a href="https://fooddecider.com">FoodDecider</a>. Samma kök, men här bestämmer veckans priser menyn.</p>
+            <p>Priserna hämtas från butikernas webbplatser och kan ha ändrats. Näringsvärden är uppskattade.
+                <a href="https://www.linkedin.com/in/samuelignell/" target="_blank" rel="noopener">Samuel Ignell</a></p>
+        </div>
     </footer>
 </body>
 </html>
