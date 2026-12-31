@@ -10,7 +10,7 @@ services:
   # Not called "db": FoodDecider has a "db" too, and the worker can be on both networks
   kampanj-db:
     <<: *service
-    image: postgres:18
+    image: postgres:19
     environment:
       POSTGRES_USER: kampanj
       POSTGRES_DB: kampanjmiddag
