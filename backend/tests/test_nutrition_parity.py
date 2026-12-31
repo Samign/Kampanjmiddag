@@ -1,4 +1,4 @@
-"""The nutrition numbers must equal FoodDecider's. tests/data/nutrition_golden.json holds what its PHP
+"""The fallback behind the app's own food table (test_own_foods.py): its numbers must equal FoodDecider's. tests/data/nutrition_golden.json holds what its PHP
 (includes/nutrition.php + ingredient_matcher.php) answered for the same ingredients and foods."""
 
 import json
@@ -13,7 +13,7 @@ GOLDEN = json.loads((Path(__file__).parent / "data/nutrition_golden.json").read_
 
 
 def test_same_food_grams_and_totals_as_fooddecider(conn):
-    matcher, items = Matcher(conn), []
+    matcher, items = Matcher(conn, own=False), []
     for case in GOLDEN["ingredients"]:
         food = matcher.match(case["name"], case["en"])
         weight = grams(case["name"], case["amount"], case["unit"], food)
@@ -29,7 +29,7 @@ def test_same_food_grams_and_totals_as_fooddecider(conn):
 
 def test_corrections_to_fooddeciders_matcher(conn):
     """Two foods it gets wrong: salt was counted as salted butter, chickpeas as green peas."""
-    matcher = Matcher(conn)
+    matcher = Matcher(conn, own=False)
     assert matcher.match("Salt")["name_en"] == "Salt, table"
     for name in ("Kikärtor", "kikärter"):
         assert matcher.match(name)["name_en"].startswith("Chickpeas")

@@ -1,4 +1,4 @@
-import { STORE_NAMES, escapeHtml, icon, kr, minutes, priceText, safeUrl, tagHtml } from './util.js';
+import { STORE_NAMES, escapeHtml, icon, kr, minutes, priceText, safeUrl, siteName, tagHtml } from './util.js';
 
 const image = (recipe) => (safeUrl(recipe.image_url)
     ? `<img src="${safeUrl(recipe.image_url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
@@ -23,7 +23,7 @@ export const cardHtml = (r) => `
     <article class="recipe-card" data-course="dinner">
         <div class="recipe-image-container" data-photo>${image(r)}${saving(r) ? `<span class="tag tag-saving"><small>Spara</small> ${Math.round(r.savings)}<small> kr</small></span>` : ''}</div>
         <div class="recipe-content">
-            <p class="card-meta">${[r.minutes && `<strong>${minutes(r.minutes)}</strong>`, r.servings && `${r.servings} portioner`].filter(Boolean).join(', ')}</p>
+            <p class="card-meta">${[r.minutes && `<strong>${minutes(r.minutes)}</strong>`, r.servings && `${r.servings} portioner`, escapeHtml(siteName(r.url))].filter(Boolean).join(', ')}</p>
             <h3><button type="button" class="card-open" data-id="${r.id}">${escapeHtml(r.title)}</button></h3>
             <p class="card-have">${onSale(r)}</p>
             ${macros(r)}
@@ -76,6 +76,7 @@ function ringHtml(r) {
 function nutritionHtml(r) {
     if (!r.servings) return '<p class="rv-muted">Receptet anger inte antal portioner, så värdena går inte att räkna ut.</p>';
     if (!r.reliable) return `<p class="rv-muted">Näringsdata saknas för en stor del av receptet (${r.counted} av ${r.total} ingredienser kunde räknas), därför visas inga siffror.</p>`;
+    if (r.nutrition_source === 'site') return `${ringHtml(r)}<p class="rv-muted">Näringsvärden per portion enligt ${escapeHtml(siteName(r.url))}.</p>`;
     const missing = r.total - r.counted;
     return `${ringHtml(r)}<p class="rv-muted">Uppskattat. ${missing
         ? `${missing} av ${r.total} ingredienser saknar mängd eller näringsdata och är inte medräknade, så de verkliga värdena är högre.`
@@ -105,7 +106,7 @@ export const detailHtml = (r) => `
                     ${r.servings ? `<div class="recipe-time-section"><h5>Portioner</h5><span>${r.servings}</span></div>` : ''}
                     ${r.savings >= 1 ? `<div class="recipe-time-section"><h5>Du sparar</h5><span>${kr(r.savings)}</span></div>` : ''}
                 </div>
-                <div class="recipe-actions"><a class="btn p" href="${safeUrl(r.url)}" target="_blank" rel="noopener">Laga receptet på recept.se ${icon('open_in_new')}</a></div>
+                <div class="recipe-actions"><a class="btn p" href="${safeUrl(r.url)}" target="_blank" rel="noopener">Laga receptet på ${escapeHtml(siteName(r.url))} ${icon('open_in_new')}</a></div>
             </div>
         </div>
         <div class="rvb">

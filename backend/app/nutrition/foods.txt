@@ -1,0 +1,343 @@
+# The app's own food table: what Swedish and English recipes call a food, its nutrition and its weights.
+#
+# Swedish names ; English names ; source ; kcal protein carbs fat fibre (per 100 g) ; weights
+#
+# source   usda:05096 = USDA SR28, that food number (public domain). *0.7 = 70 % of it is edible (bones, shells).
+#          label = typical Swedish package label, for foods the USDA doesn't have.
+# weights  ml = grams per millilitre, the rest = grams per st (piece), slice, can, pack, pot (kruka), bunch, portion...
+#          cans are the drained weight. drained=0.6: "400 g burk kikärter" holds 240 g of chickpeas.
+#          seasoning=1: counts as nothing when the recipe gives no amount ("salt och peppar").
+#
+# The longest name that fits wins, and a Swedish compound counts as its last part ("babyplommontomater" are tomatoes).
+# Add a line or a name here when an ingredient isn't counted, then recalculate (see README).
+
+# meat
+kycklingfilé, kycklingbröst, kycklingbröstfilé, kycklinginnerfilé, minutfilé kyckling, kycklingstrimlor, strimlad kyckling, grillad kyckling, kokt kyckling ; chicken breast, chicken breast fillet, chicken fillet, chicken mini fillet, cooked chicken, chicken strip ; usda:05062 ; 120 22.5 0 2.6 0 ; st=150 pack=700 portion=130
+kycklinglårfilé, benfria kycklinglår ; chicken thigh fillet, boneless chicken thigh, skinless chicken thigh, chicken thigh ; usda:05096 ; 121 19.7 0 4.1 0 ; st=100 pack=700 portion=130
+kycklinglår, kycklingben, kycklingdelar ; chicken leg, chicken piece ; usda:05075*0.7 ; 149.8 11.5 0.1 11.2 0 ; st=220 pack=1000
+kycklingklubba, kycklingklubbor, drumstick ; chicken drumstick, drumstick ; usda:05066*0.65 ; 104.7 11.8 0.1 6 0 ; st=100
+kycklingvingar, kycklingvinge, chicken wings ; chicken wing ; usda:05100*0.55 ; 105.1 9.6 0 7.1 0 ; st=90
+hel kyckling, kyckling, majskyckling, grillkyckling ; whole chicken, chicken ; usda:05006*0.7 ; 150.5 13 0 10.5 0 ; st=1300 head=1300
+kycklingfärs ; chicken mince, minced chicken, ground chicken ; usda:05332 ; 143 17.4 0 8.1 0 ; pack=500
+kycklinglever ; chicken liver ; usda:05027 ; 119 16.9 0.7 4.8 0 ; pack=400
+kalkonfilé, kalkon, kalkonbröst ; turkey breast, turkey, turkey steak ; usda:05710 ; 114 23.3 0 2.3 0 ; st=150
+kalkonfärs ; turkey mince, minced turkey, ground turkey ; usda:05305 ; 148 19.7 0 7.7 0 ; pack=500
+ankbröst, anka ; duck breast, duck leg, duck ; label ; 267 13.6 0 23.5 0 ; st=300
+nötfärs, köttfärs, färs, tacofärs, högrevsfärs, hushållsfärs ; beef mince, minced beef, ground beef, lean mince, steak mince, mince ; usda:23567 ; 215 18.6 0 15 0 ; pack=500 portion=125
+blandfärs ; mixed mince ; label ; 245 17.5 0 19.5 0 ; pack=500 portion=125
+fläskfärs ; pork mince, minced pork, ground pork ; usda:10219 ; 263 16.9 0 21.2 0 ; pack=500
+lammfärs ; lamb mince, minced lamb, ground lamb ; usda:17224 ; 282 16.6 0 23.4 0 ; pack=500
+viltfärs, älgfärs, hjortfärs, vildsvinsfärs, renfärs ; venison mince ; usda:17343 ; 157 21.8 0 7.1 0 ; pack=500
+vegofärs, sojafärs, quornfärs, vegansk färs, växtbaserad färs ; vegetarian mince, soya mince, quorn mince, veggie mince ; label ; 130 15 5 5 5 ; pack=300
+fläskfilé ; pork tenderloin, pork fillet ; usda:10060 ; 109 20.9 0 2.2 0 ; st=500
+fläskkarré, karré, karréskivor, pulled pork ; pork shoulder, pork neck, pork steak ; usda:10080 ; 186 17.4 0 12.4 0 ; st=150 slice=150
+fläskkotlett, kotlett, kotletter, fläskytterfilé, kotlettrad, benfri kotlett, fläskschnitzel, schnitzel, fläskkött ; pork chop, pork loin, pork loin steak, pork ; usda:10164 ; 201 21.1 0 13 0 ; st=140 slice=100
+revbensspjäll, revben, kamben, spareribs ; pork rib, spare rib, baby back rib ; usda:10088*0.7 ; 193.9 10.8 0 16.4 0 ; portion=300
+sidfläsk, stekfläsk, rimmat sidfläsk, rimmat fläsk, färskt sidfläsk, fläsksida ; pork belly ; label ; 320 14 0 29 0 ; slice=20 pack=400
+fläsklägg ; ham hock ; usda:10080*0.6 ; 111.6 10.5 0 7.4 0 ; st=900
+bacon, baconskivor, bacontärningar, tärnat bacon, pancetta, guanciale ; bacon, streaky bacon, back bacon, smoked bacon, bacon rasher, bacon lardon, lardon, pancetta, rasher ; label ; 320 14 1 29 0 ; slice=14 st=14 pack=140
+skinka, kokt skinka, rökt skinka, julskinka ; ham, cooked ham, smoked ham ; label ; 110 19 1.5 3.2 0 ; slice=14 st=14 pack=120
+lufttorkad skinka, parmaskinka, serranoskinka, prosciutto ; prosciutto, parma ham, serrano ham ; label ; 230 27 0.5 13.5 0 ; slice=13 st=13 pack=80
+kassler ; smoked pork loin ; label ; 115 18 2 4 0 ; slice=40 pack=500
+salami ; salami ; usda:07926 ; 425 21.7 1.2 37 0 ; slice=6 st=6 pack=100
+chorizo ; chorizo, chorizo sausage, cooking chorizo ; label ; 300 16 3 25 0 ; st=70 pack=300 slice=5
+falukorv ;  ; label ; 245 9.5 6.5 20 0 ; st=800 slice=20
+korv, grillkorv, prinskorv, wienerkorv, varmkorv, bratwurst, salsiccia, isterband ; sausage, pork sausage, chipolata, sausagemeat ; label ; 275 12 4 23.5 0 ; st=60 pack=300
+köttbullar, köttbulle ; meatball ; label ; 230 13 8 16 1 ; st=15 pack=350 portion=120
+entrecôte, entrecote, ryggbiff ; ribeye steak, rib-eye steak, sirloin steak, steak ; usda:23231 ; 241 18.7 0.2 18.4 0 ; st=220 slice=200
+oxfilé, nötfilé ; beef fillet, fillet steak, beef tenderloin ; usda:23624 ; 158 22.2 0 7.1 0 ; st=180
+biff, lövbiff, minutbiff, nötbiff, utskuren biff, rostbiff, innanlår, ytterlår, fransyska, nötstek, rostas, roastbeef, strimlat nötkött, flankstek, flanksteg, flapstek ; rump steak, beef joint, roasting beef, flank steak, stir-fry beef, roast beef, beef ; usda:23625 ; 135 21.9 0 4.6 0 ; st=160 slice=25
+högrev, grytbitar, nötkött, märgpipa, oxkind, kalops, ossobuco ; stewing beef, braising steak, braising beef, stewing steak, chuck steak, beef shin, beef cheek, beef chuck ; usda:23093 ; 128 21.8 0.2 4.5 0 ; st=600
+bringa, oxbringa, nötbringa ; beef brisket, brisket ; usda:23095 ; 130 21.6 0.1 4.8 0 ; st=1000
+kalvkött, kalvschnitzel, kalvfärs ; veal, veal escalope ; label ; 144 19.4 0 6.8 0 ; st=130
+lammkött, lammgrytbitar, lammstek, lammbog ; lamb leg, leg of lamb, lamb shoulder, shoulder of lamb, diced lamb, stewing lamb, lamb ; label ; 200 18.5 0 14 0 ; st=1800
+lammfilé, lammytterfilé, lammrostbiff ; lamb fillet, lamb loin, lamb steak ; usda:17059 ; 134 20.2 0 5.3 0 ; st=200
+lammracks, lammkotletter, lammlägg ; lamb chop, lamb cutlet, rack of lamb, lamb shank ; label ; 180 11.5 0 15 0 ; st=100
+renskav, älgkött, hjortkött, viltkött, älgstek, rådjur, renstek ; venison, venison steak ; usda:17164 ; 120 23 0 2.4 0 ; pack=240
+lever, leverpastej ; liver ; usda:10110 ; 134 21.4 2.5 3.6 0 ; pack=400
+
+# fish
+lax, laxfilé, laxsida, laxbitar, laxportion, regnbågslax, röding ; salmon, salmon fillet, trout, trout fillet ; usda:15236 ; 208 20.4 0 13.4 0 ; st=130 portion=130 pack=500
+kallrökt lax, rökt lax, gravad lax, gravlax, varmrökt lax ; smoked salmon, smoked trout, hot smoked salmon ; label ; 185 21.5 0.5 11 0 ; slice=20 pack=150
+torsk, torskfilé, torskrygg, sej, sejfilé, kolja, koljafilé, hoki, vit fisk, fiskfilé, alaska pollock, fisk, kummel, gös, gösfilé, abborre, piggvar ; cod, cod fillet, cod loin, haddock, haddock fillet, pollock, hake, white fish, white fish fillet, sea bass, sea bream, coley, fish ; usda:15015 ; 82 17.8 0 0.7 0 ; st=125 portion=125 pack=400
+rökt kolja ; smoked haddock, undyed smoked haddock ; label ; 100 23 0 0.8 0 ; st=140
+rödspätta, rödspättafilé, spätta, sjötunga ; plaice, sole, lemon sole ; usda:15028 ; 70 12.4 0 1.9 0 ; st=120
+strömming, strömmingsfilé, sill, sillfilé ; herring ; usda:15039 ; 158 18 0 9 0 ; st=40
+inlagd sill, matjessill, senapssill, löksill, 5-minuterssill ; pickled herring, rollmop ; usda:15041 ; 262 14.2 9.6 18 0 ; can=200 slice=10
+makrill, rökt makrill ; mackerel, mackerel fillet, smoked mackerel ; usda:15046 ; 205 18.6 0 13.9 0 ; st=100
+tonfisk, tonfisk i vatten ; tuna, tinned tuna, canned tuna, tuna chunk ; usda:15121 ; 86 19.4 0 1 0 ; can=130 pack=130 st=130
+tonfisk i olja ; tuna in oil, tuna in olive oil ; usda:15119 ; 198 29.1 0 8.2 0 ; can=130
+sardiner ; sardine ; usda:15088 ; 208 24.6 0 11.4 0 ; can=90 st=20
+sardeller, sardell, sardellfilé, sardellfiléer ; anchovy, anchovy fillet ; usda:15002 ; 210 28.9 0 9.7 0 ; can=50 st=4
+ansjovis, ansjovisfilé, skarpsill ; sprat ; label ; 190 9 19 8 0 ; can=70 st=6
+räkor, handskalade räkor, skalade räkor, jätteräkor, tigerräkor, scampi, skaldjur ; prawn, king prawn, raw prawn, cooked prawn, tiger prawn, shrimp, seafood ; usda:15270 ; 85 20.1 0 0.5 0 ; st=12 pack=200
+räkor med skal, oskalade räkor ; shell-on prawn, unpeeled prawn ; usda:15270*0.4 ; 34 8 0 0.2 0 ; pack=1000
+kräftor, kräftstjärtar ; crayfish ; usda:15146 ; 82 16.8 0 1.2 0 ; pack=150
+krabba, crabfish, krabbkött ; crab, crabmeat, white crabmeat ; usda:15140 ; 83 17.9 0 0.7 0 ; can=120 pack=250
+hummer ; lobster ; usda:15148 ; 89 19 0 0.9 0 ; st=150
+musslor ; mussel meat ; usda:15165 ; 172 23.8 7.4 4.5 0 ; can=110
+blåmusslor, musslor i skal ; mussel, clam ; usda:15164*0.25 ; 21.5 3 0.9 0.6 0 ; pack=1000 net=1000
+pilgrimsmusslor, pilgrimsmussla ; scallop ; usda:15172 ; 69 12.1 3.2 0.5 0 ; st=30
+bläckfisk, calamares ; squid, squid tube, octopus ; label ; 92 15.6 3.1 1.4 0 ; st=100
+löjrom, stenbitsrom, rom, kaviar ; caviar, roe, lumpfish roe ; label ; 110 15 3 4.5 0 ; can=80
+fiskpinnar, fiskpinne ; fish finger ; label ; 200 12 17 9 1 ; st=28 pack=450
+surimi, crabsticks ; crab stick ; usda:15228*0.8 ; 114.4 21.1 2.5 1.6 0 ; st=17
+
+# eggs, vegetarian protein
+ägg, hönsägg ; egg, large egg, free-range egg ; usda:01123 ; 143 12.6 0.7 9.5 0 ; st=55
+äggula, äggulor ; egg yolk ; usda:01125 ; 322 15.9 3.6 26.5 0 ; st=18
+äggvita, äggvitor ; egg white ; usda:01124 ; 52 10.9 0.7 0.2 0 ; st=35 ml=1.03
+tofu, sidentofu ; tofu, firm tofu, silken tofu ; usda:16426 ; 144 17.3 2.8 8.7 2.3 ; pack=270
+tempeh ; tempeh ; usda:16114 ; 192 20.3 7.6 10.8 0 ; pack=250
+quorn, quornbitar, quornfilé, vegobitar, sojabitar, vegobiff ; quorn, quorn piece, vegetarian sausage ; label ; 110 14 8 3 6 ; pack=300 st=60
+seitan ; seitan ; label ; 150 26 7 2 1 ; pack=250
+linser, röda linser, torkade linser ; red lentil, lentil, split red lentil, dried lentil ; usda:16144 ; 358 23.9 63.1 2.2 10.8 ; ml=0.85 pack=500 portion=70
+gröna linser, belugalinser, puylinser ; green lentil, puy lentil, beluga lentil, brown lentil ; usda:16069 ; 352 24.6 63.4 1.1 10.7 ; ml=0.8 pack=500 portion=70
+kokta linser, linser på burk ; cooked lentil, canned lentil, tinned lentil, ready-cooked lentil, cooked puy lentil ; label ; 116 9 20.1 0.4 7.9 ; ml=0.8 can=230 pack=250
+kikärter, kikärtor, kikärta, kokta kikärter ; chickpea, canned chickpea, tinned chickpea ; usda:16358 ; 139 7 22.5 2.8 6.4 ; ml=0.65 can=230 pack=230 drained=0.6
+torkade kikärter, torkade kikärtor ; dried chickpea ; usda:16056 ; 378 20.5 63 6 12.2 ; ml=0.8 pack=500
+bönor, kidneybönor, bruna bönor, borlottibönor, röda bönor ; kidney bean, red kidney bean, mixed bean, bean, borlotti bean, pinto bean ; usda:16145 ; 124 8 21.5 1.1 5.5 ; ml=0.7 can=230 pack=230 drained=0.6
+svarta bönor ; black bean ; label ; 120 8 21 0.5 8 ; ml=0.7 can=230 pack=230 drained=0.6
+vita bönor, cannellinibönor, smörbönor, stora vita bönor ; cannellini bean, white bean, butter bean, haricot bean, navy bean ; usda:16051 ; 114 7.3 21.2 0.3 4.8 ; ml=0.7 can=230 pack=230 drained=0.6
+vita bönor i tomatsås ; baked bean ; label ; 85 4.8 17 0.4 4 ; can=400
+torkade bönor, torkade vita bönor, torkade svarta bönor ; dried bean, dried black bean, dried cannellini bean ; usda:16049 ; 333 23.4 60.3 0.8 15.2 ; ml=0.8 pack=500
+sojabönor, edamame, edamamebönor ; edamame, edamame bean, soya bean ; usda:11211 ; 109 11.2 7.6 4.7 4.8 ; ml=0.6 pack=400
+hummus ; hummus, houmous ; usda:16158 ; 166 7.9 14.3 9.6 6 ; ml=1 pack=200
+falafel ; falafel ; label ; 250 9 27 11 6 ; st=20 pack=300
+
+# vegetables
+potatis, fast potatis, mjölig potatis, bakpotatis, färskpotatis, delikatesspotatis, mandelpotatis, kokt potatis ; potato, floury potato, new potato, baking potato, waxy potato, maris piper potato, charlotte potato ; usda:11352 ; 77 2 17.5 0.1 2.1 ; st=100 portion=200 ml=0.65 pack=1000 box=600
+sötpotatis ; sweet potato ; usda:11507 ; 86 1.6 20.1 0.1 3 ; st=250 portion=200
+morötter, morot ; carrot ; usda:11124 ; 41 0.9 9.6 0.2 2.8 ; st=80 ml=0.5 pack=1000 bunch=300
+palsternacka, palsternackor, persiljerot ; parsnip ; usda:11298 ; 75 1.2 18 0.3 4.9 ; st=120
+rotselleri ; celeriac ; usda:11141 ; 42 1.5 9.2 0.3 1.8 ; st=600
+kålrot, kålrötter ; swede, turnip ; usda:11435 ; 37 1.1 8.6 0.2 2.3 ; st=700
+rödbetor, rödbeta, gulbetor, polkabetor ; beetroot, raw beetroot ; usda:11080 ; 43 1.6 9.6 0.2 2.8 ; st=90 bunch=400
+inlagda rödbetor ; pickled beetroot ; usda:11609 ; 65 0.8 16.3 0.1 0.8 ; ml=0.7 jar=300 can=300
+jordärtskocka, jordärtskockor ; jerusalem artichoke ; usda:11226 ; 73 2 17.4 0 1.6 ; st=50
+kronärtskocka, kronärtskockor, kronärtskockshjärtan ; artichoke, artichoke heart ; label ; 47 3.3 10.5 0.2 5.4 ; st=60 can=240
+rädisor, rädisa, rättika ; radish ; usda:11429 ; 16 0.7 3.4 0.1 1.6 ; st=8 bunch=120
+lök, gul lök, steklök, vit lök ; onion, brown onion, yellow onion, white onion ; usda:11282 ; 40 1.1 9.3 0.1 1.7 ; st=110 ml=0.55 pack=1000
+rödlök, röd lök ; red onion ; usda:11282 ; 40 1.1 9.3 0.1 1.7 ; st=100 ml=0.55
+schalottenlök, bananschalottenlök, pärllök ; shallot, banana shallot ; label ; 72 2.5 16.8 0.1 3.2 ; st=25 ml=0.55
+vitlök, vitlöksklyfta, vitlöksklyftor, solovitlök ; garlic, garlic clove, clove garlic ; usda:11215 ; 149 6.4 33.1 0.5 2.1 ; st=5 clove=5 head=50 ml=0.6
+purjolök, purjo ; leek ; usda:11246 ; 61 1.5 14.2 0.3 1.8 ; st=200 ml=0.4
+salladslök, vårlök, knipplök ; spring onion, scallion, green onion ; usda:11291 ; 32 1.8 7.3 0.2 2.6 ; st=15 bunch=100 ml=0.3
+tomater, tomat, plommontomater, kvisttomater, bifftomater ; tomato, ripe tomato, plum tomato, vine tomato, beef tomato ; usda:11529 ; 18 0.9 3.9 0.2 1.2 ; st=90 ml=0.7 box=400
+körsbärstomater, cocktailtomater, småtomater, babyplommontomater, snacktomater ; cherry tomato, baby plum tomato ; usda:11529 ; 18 0.9 3.9 0.2 1.2 ; st=12 ml=0.6 box=250 pack=250
+krossade tomater, hela tomater på burk, konserverade tomater, passerade tomater, passata, finkrossade tomater, tomatkross, skalade tomater, polpa, tomatsås, pastasås ; chopped tomato, canned tomato, tinned tomato, passata, crushed tomato, tomato sauce, tin tomato, can tomato ; usda:11693 ; 32 1.6 7.3 0.3 1.9 ; ml=1.03 can=400 pack=400 jar=400
+soltorkade tomater, soltorkad tomat ; sun-dried tomato, sundried tomato ; usda:11956 ; 213 5.1 23.3 14.1 5.8 ; st=8 ml=0.45 can=170 jar=170
+tomatpuré ; tomato puree, tomato purée, tomato paste ; usda:11546 ; 82 4.3 18.9 0.5 4.1 ; ml=1.1 can=70 tube=200
+paprika, röd paprika, gul paprika, orange paprika, spetspaprika, snackpaprika, paprikor ; red pepper, yellow pepper, bell pepper, orange pepper, pepper red, romano pepper ; usda:11821 ; 31 1 6 0.3 2.1 ; st=150 ml=0.55
+grön paprika ; green pepper ; label ; 20 0.9 4.6 0.2 1.7 ; st=150 ml=0.55
+grillad paprika ; roasted red pepper, roasted pepper ; label ; 35 1 6 0.6 1.5 ; can=250 jar=250 st=80
+gurka, slanggurka ; cucumber ; usda:11205 ; 15 0.7 3.6 0.1 0.5 ; st=350 ml=0.55
+zucchini, squash ; courgette, zucchini ; usda:11477 ; 17 1.2 3.1 0.3 1 ; st=250 ml=0.5
+aubergine, äggplanta ; aubergine, eggplant ; usda:11209 ; 25 1 5.9 0.2 3 ; st=300
+broccoli, broccolibuketter, broccolini, sparrisbroccoli ; broccoli, tenderstem broccoli, broccoli floret, purple sprouting broccoli ; usda:11090 ; 34 2.8 6.6 0.4 2.6 ; st=350 head=350 ml=0.35 pack=250
+blomkål, blomkålshuvud ; cauliflower, cauliflower floret ; usda:11135 ; 25 1.9 5 0.3 2 ; st=700 head=700 ml=0.4
+brysselkål ; brussels sprout, sprout ; usda:11098 ; 43 3.4 8.9 0.3 3.8 ; st=15 pack=500 ml=0.4
+vitkål, kål, spetskål, savojkål, kålhuvud, sommarkål ; cabbage, white cabbage, green cabbage, hispi cabbage, pointed cabbage, savoy cabbage, spring green ; usda:11109 ; 25 1.3 5.8 0.1 2.5 ; st=900 head=900 ml=0.35
+rödkål ; red cabbage ; usda:11112 ; 31 1.4 7.4 0.2 2.1 ; st=900 head=900 ml=0.35
+salladskål, kinakål, pak choi, pak choy ; chinese leaf, chinese cabbage, pak choi, bok choy ; usda:11119 ; 16 1.2 3.2 0.2 1.2 ; st=200 head=600 ml=0.3
+grönkål, svartkål ; kale, cavolo nero, curly kale ; usda:11233 ; 49 4.3 8.8 0.9 3.6 ; ml=0.1 pack=150 bunch=150 st=20
+surkål ; sauerkraut ; usda:11439 ; 19 0.9 4.3 0.1 2.9 ; ml=0.6 can=400 jar=400
+spenat, babyspenat, bladspenat, fryst spenat, färsk spenat, mangold ; spinach, baby spinach, frozen spinach, baby leaf spinach, chard, swiss chard ; usda:11457 ; 23 2.9 3.6 0.4 2.2 ; ml=0.12 pack=65 st=10
+ruccola, rucola, ruccolasallad ; rocket, arugula, wild rocket ; usda:11959 ; 25 2.6 3.6 0.7 1.6 ; ml=0.08 pack=65
+sallad, isbergssallad, romansallad, hjärtsallad, krispsallad, salladsblad, plocksallad, bladsallad, blandad sallad, grönsallad, machesallad, frisésallad ; lettuce, salad leaf, iceberg lettuce, cos lettuce, romaine lettuce, little gem lettuce, little gem, mixed leaf, mixed salad, green salad, watercress ; usda:11251 ; 17 1.2 3.3 0.3 2.1 ; ml=0.1 pack=65 st=200 head=300 blad=10
+champinjoner, champinjon, skogschampinjoner, kastanjechampinjoner, svamp, ostronskivling, portabello, shiitake, blandsvamp ; mushroom, chestnut mushroom, button mushroom, portobello mushroom, shiitake mushroom, oyster mushroom ; usda:11260 ; 22 3.1 3.3 0.3 1 ; st=18 ml=0.3 pack=250 box=250
+kantareller, trattkantareller, karljohansvamp ; chanterelle, wild mushroom ; usda:11239 ; 38 1.5 6.9 0.5 3.8 ; ml=0.25 pack=200
+torkad svamp, torkade trattkantareller, torkad karljohan ; dried mushroom, dried porcini, porcini ; usda:11268 ; 296 9.6 75.4 1 11.5 ; ml=0.1 pack=20
+avokado, avokador, avocado, guacamole ; avocado, guacamole ; usda:09037 ; 160 2 8.5 14.7 6.7 ; st=130 ml=0.8
+majs, majskorn, burkmajs, minimajs ; sweetcorn, corn, canned sweetcorn, baby corn, frozen sweetcorn ; usda:11172 ; 67 2.3 14.3 1.2 2 ; ml=0.68 can=230 pack=250
+majskolv, majskolvar ; corn on the cob, corn cob ; usda:11167*0.6 ; 51.6 2 11.2 0.8 1.2 ; st=200
+ärtor, ärter, gröna ärtor, gröna ärter, frysta ärtor, frysta ärter ; pea, frozen pea, petits pois ; usda:11312 ; 77 5.2 13.6 0.4 4.5 ; ml=0.6 pack=250
+sockerärter, sockerärtor, salladsärter ; mangetout, sugar snap pea ; usda:11300 ; 42 2.8 7.5 0.2 2.6 ; ml=0.4 pack=150
+haricots verts, haricotsverts, gröna bönor, brytbönor, vaxbönor ; green bean, french bean, fine green bean, runner bean ; usda:11052 ; 31 1.8 7 0.2 2.7 ; ml=0.5 pack=200
+sparris, vit sparris, grön sparris ; asparagus, asparagus spear, asparagus tip ; usda:11011 ; 20 2.2 3.9 0.1 2.1 ; st=20 bunch=250 pack=250
+fänkål ; fennel, fennel bulb ; usda:11957 ; 31 1.2 7.3 0.2 3.1 ; st=250
+selleri, blekselleri, stjälkselleri, selleristjälk, selleristjälkar ; celery, celery stick, stick celery, celery stalk ; usda:11143 ; 16 0.7 3 0.2 1.6 ; st=50 stalk=50 stick=50 ml=0.45 bunch=400
+pumpa, butternut, butternutpumpa, butternutsquash, muskotpumpa ; butternut squash, squash, pumpkin ; usda:11485 ; 45 1 11.7 0.1 2 ; st=900 ml=0.6
+ingefära, färsk ingefära, riven ingefära ; ginger, root ginger, fresh ginger, fresh root ginger, piece ginger ; usda:11216 ; 80 1.8 17.8 0.8 2 ; st=20 cm=8 ml=0.6 bit=20
+chili, röd chili, grön chili, chilifrukt, chilipeppar, jalapeño, färsk chili ; red chilli, green chilli, chilli, red chili, bird's-eye chilli, jalapeño ; usda:11819 ; 40 1.9 8.8 0.4 1.5 ; st=15 ml=0.5
+inlagd jalapeño ; pickled jalapeño ; usda:11632 ; 27 0.9 4.7 0.9 2.6 ; ml=0.55 can=200 slice=2
+pepparrot, riven pepparrot ; horseradish, horseradish sauce ; usda:02055 ; 48 1.2 11.3 0.7 3.3 ; ml=0.5 cm=10 tube=100
+citrongräs ; lemongrass, lemongrass stalk ; usda:11972 ; 99 1.8 25.3 0.5 0 ; st=15 stalk=15
+bambuskott ; bamboo shoot ; usda:11028 ; 19 1.7 3.2 0.4 1.4 ; can=140
+böngroddar, groddar ; beansprout, bean sprout ; label ; 30 3 5.9 0.2 1.8 ; ml=0.4 pack=200
+wokgrönsaker, wokmix, frysta grönsaker, grönsaker, rotfrukter, blandade grönsaker ; stir-fry vegetable, mixed vegetable, frozen mixed vegetable, vegetable ; label ; 45 2.2 8 0.3 3 ; ml=0.5 pack=500
+saltgurka, smörgåsgurka, ättiksgurka, cornichons, bostongurka, inlagd gurka ; gherkin, cornichon, pickled gherkin, pickle ; usda:11937 ; 12 0.5 2.4 0.3 1 ; st=30 ml=0.8 slice=4
+oliver, svarta oliver, kalamataoliver ; olive, black olive, kalamata olive, pitted black olive ; usda:09193 ; 115 0.8 6.3 10.7 3.2 ; st=4 ml=0.6 can=150 pack=150 jar=150
+gröna oliver ; green olive ; usda:09195 ; 145 1 3.8 15.3 3.3 ; st=4 ml=0.6 can=150 pack=150 jar=150
+kapris ; caper ; usda:02054 ; 23 2.4 4.9 0.9 3.2 ; ml=0.6 can=60 jar=60
+
+# fruit, herbs
+citron, citroner ; lemon ; usda:09150 ; 29 1.1 9.3 0.3 2.8 ; st=85 slice=8
+citronsaft, pressad citron, citronjuice ; lemon juice, juice lemon ; usda:09152 ; 22 0.3 6.9 0.2 0.3 ; ml=1.03 st=40
+citronskal, limeskal, apelsinskal, rivet citronskal ; lemon zest, zest lemon, lime zest, orange zest, zest ; label ; 47 1.5 16 0.3 10.6 ; ml=0.4 st=5
+lime, limefrukt ; lime ; usda:09159 ; 30 0.7 10.5 0.2 2.8 ; st=65 slice=7
+limesaft, pressad lime, limejuice ; lime juice, juice lime ; usda:09160 ; 25 0.4 8.4 0.1 0.4 ; ml=1.03 st=30
+apelsin, apelsiner, blodapelsin, grapefrukt ; orange, blood orange, grapefruit ; usda:09200 ; 47 0.9 11.8 0.1 2.4 ; st=150
+apelsinjuice, pressad apelsin, apelsinsaft ; orange juice, juice orange ; usda:09206 ; 45 0.7 10.4 0.2 0.2 ; ml=1.04 st=70
+clementin, clementiner, mandarin, mandariner, satsumas ; clementine, satsuma, mandarin, tangerine ; usda:09218 ; 53 0.8 13.3 0.3 1.8 ; st=65 can=175
+äpple, äpplen ; apple, eating apple, cooking apple, bramley apple ; usda:09003 ; 52 0.3 13.8 0.2 2.4 ; st=150 ml=0.5
+äppelmos, äppelpuré ; apple sauce ; label ; 75 0.2 18 0.2 1.2 ; ml=1.05
+äppeljuice, äppelmust ; apple juice, cider ; label ; 46 0.1 11.3 0.1 0.2 ; ml=1.04
+päron ; pear ; usda:09252 ; 57 0.4 15.2 0.1 3.1 ; st=150
+banan, bananer ; banana ; usda:09040 ; 89 1.1 22.8 0.3 2.6 ; st=110
+mango, fryst mango ; mango ; usda:09176 ; 60 0.8 15 0.4 1.6 ; st=250 ml=0.65 pack=250
+ananas, ananasringar ; pineapple, pineapple chunk ; usda:09266 ; 50 0.5 13.1 0.1 1.4 ; st=900 slice=60 ml=0.65 can=230
+granatäpple, granatäppelkärnor ; pomegranate, pomegranate seed ; usda:09286 ; 83 1.7 18.7 1.2 4 ; st=150 ml=0.6
+vindruvor, druvor ; grape, seedless grape ; usda:09132 ; 69 0.7 18.1 0.2 0.9 ; st=5 ml=0.6
+melon, vattenmelon, honungsmelon ; melon, watermelon ; label ; 32 0.7 8 0.2 0.5 ; st=1500
+persika, persikor, nektarin, aprikoser, plommon ; peach, nectarine, apricot, plum ; label ; 42 0.9 10 0.2 1.5 ; st=100
+fikon ; fig ; label ; 74 0.8 19.2 0.3 2.9 ; st=50
+bär, jordgubbar, hallon, blåbär, björnbär ; strawberry, raspberry, blueberry, blackberry, mixed berry, berry ; usda:09050 ; 57 0.7 14.5 0.3 2.4 ; ml=0.6 pack=225
+lingon, rårörda lingon, lingonsylt, rårörda, sylt, svartvinbärsgelé, vinbärsgelé, gelé, marmelad, fikonmarmelad ; cranberry sauce, redcurrant jelly, jam, apricot jam, raspberry jam, marmalade, cranberry jelly ; label ; 200 0.3 48 0.3 1.5 ; ml=1.2 can=280
+tranbär, färska tranbär, frysta lingon ; cranberry, fresh cranberry ; usda:09078 ; 46 0.5 12 0.1 3.6 ; ml=0.45
+russin, torkade tranbär ; raisin, sultana, currant, dried cranberry ; usda:09298 ; 299 3.1 79.2 0.5 3.7 ; ml=0.6
+dadlar, dadel ; date, medjool date ; usda:09421 ; 277 1.8 75 0.1 6.7 ; st=15 ml=0.6
+torkade aprikoser, torkade fikon, katrinplommon ; dried apricot, dried fig, prune ; usda:09032 ; 241 3.4 62.6 0.5 7.3 ; st=8 ml=0.55
+persilja, bladpersilja, kruspersilja, hackad persilja ; parsley, flat-leaf parsley, curly parsley ; usda:11297 ; 36 3 6.3 0.8 3.3 ; ml=0.12 st=5 pot=25 bunch=30 sprig=1 pack=20 seasoning=1
+basilika, färsk basilika, thaibasilika ; basil, basil leaf, fresh basil, thai basil ; usda:02044 ; 23 3.1 2.6 0.6 1.6 ; ml=0.12 st=1 pot=20 bunch=20 sprig=1 pack=20 blad=0.5 seasoning=1
+koriander, färsk koriander ; coriander, coriander leaf, fresh coriander, cilantro ; usda:11165 ; 23 2.1 3.7 0.5 2.8 ; ml=0.12 pot=20 bunch=25 sprig=1 pack=20 seasoning=1
+dill, dillvippor, hackad dill ; dill ; usda:02045 ; 43 3.5 7 1.1 2.1 ; ml=0.12 pot=20 bunch=20 sprig=1 pack=20 seasoning=1
+gräslök ; chive ; usda:11156 ; 30 3.3 4.3 0.7 2.5 ; ml=0.15 pot=20 bunch=20 pack=20 seasoning=1
+mynta, myntablad ; mint, mint leaf ; usda:02065 ; 44 3.3 8.4 0.7 6.8 ; ml=0.12 pot=20 bunch=20 sprig=1 pack=20 blad=0.5 seasoning=1
+timjan, färsk timjan, timjankvistar ; thyme, thyme sprig, thyme leaf ; usda:02049 ; 101 5.6 24.4 1.7 14 ; ml=0.2 pot=15 bunch=15 sprig=1 st=1 pack=15 seasoning=1
+rosmarin, färsk rosmarin, rosmarinkvistar ; rosemary, rosemary sprig ; usda:02063 ; 131 3.3 20.7 5.9 14.1 ; ml=0.2 pot=15 bunch=15 sprig=2 st=2 pack=15 seasoning=1
+dragon, salvia, oregano färsk, körvel, örter, färska örter, blandade örter, krasse ; tarragon, sage, sage leaf, chervil, fresh herb, mixed herb ; usda:11297 ; 36 3 6.3 0.8 3.3 ; ml=0.12 pot=20 bunch=20 sprig=1 st=1 pack=20 blad=0.5 seasoning=1
+
+# carbohydrates
+pasta, penne, fusilli, tagliatelle, linguine, rigatoni, farfalle, makaroner, snabbmakaroner, orzo, risoni, pappardelle, conchiglie, gemelli, bucatini, spaghetti, spagetti, lasagneplattor, lasagneplatta, torkad pasta ; pasta, spaghetti, penne, linguine, tagliatelle, fusilli, rigatoni, macaroni, orzo, pappardelle, lasagne sheet, pasta shape, conchiglie, farfalle ; usda:20120 ; 371 13 74.7 1.5 3.2 ; ml=0.4 portion=90 pack=500 st=18
+fullkornspasta, fullkornsspaghetti ; wholemeal pasta, wholewheat pasta, wholewheat spaghetti ; usda:20124 ; 352 13.9 73.4 2.9 9.2 ; ml=0.4 portion=90 pack=500
+färsk pasta, färsk tagliatelle ; fresh pasta, fresh tagliatelle, fresh egg pasta ; usda:20093 ; 288 11.3 54.7 2.3 0 ; portion=125 pack=250
+kokt pasta ; cooked pasta ; usda:20121 ; 158 5.8 30.9 0.9 1.8 ; ml=0.55 portion=220
+tortellini, tortelloni, ravioli ; tortellini, ravioli ; usda:22901 ; 307 13.5 47 7.2 1.9 ; portion=125 pack=250
+gnocchi ; gnocchi ; label ; 155 4 33 0.5 1.8 ; portion=175 pack=500
+nudlar, äggnudlar, snabbnudlar, ramennudlar ; egg noodle, noodle, medium egg noodle, ramen noodle ; usda:20109 ; 384 14.2 71.3 4.4 3.3 ; portion=65 pack=250 st=65
+risnudlar, glasnudlar, vermicelli ; rice noodle, vermicelli, glass noodle ; usda:20133 ; 364 6 80.2 0.6 1.6 ; portion=60 pack=250
+udonnudlar ; udon noodle, straight-to-wok noodle ; label ; 135 3.5 28 0.5 1.5 ; portion=200 pack=200
+ris, jasminris, basmatiris, långkornigt ris, vitt ris ; rice, basmati rice, long grain rice, jasmine rice, white rice ; usda:20044 ; 365 7.1 80 0.7 1.3 ; ml=0.85 portion=75 pack=1000
+kokt ris ; cooked rice, ready-cooked rice, pouch rice ; usda:20045 ; 130 2.7 28.2 0.3 0.4 ; ml=0.65 portion=200
+risottoris, arborioris, avorioris, carnaroliris, grötris, sushiris, rundkornigt ris ; risotto rice, arborio rice, carnaroli rice, paella rice, sushi rice, pudding rice ; usda:20452 ; 358 6.5 79.2 0.5 0 ; ml=0.85 portion=75
+fullkornsris, råris, vildris ; brown rice, wholegrain rice, wild rice ; usda:20036 ; 367 7.5 76.2 3.2 3.6 ; ml=0.8 portion=75
+couscous ; couscous ; usda:20028 ; 376 12.8 77.4 0.6 5 ; ml=0.75 portion=70
+bulgur ; bulgur wheat, bulgur, bulghar wheat ; usda:20012 ; 342 12.3 75.9 1.3 12.5 ; ml=0.75 portion=70
+quinoa ; quinoa ; usda:20035 ; 368 14.1 64.2 6.1 7 ; ml=0.75 portion=70
+matvete, korngryn, pärlkorn, mathavre, dinkel, havreris ; pearl barley, spelt, pearled spelt, freekeh, barley ; usda:20005 ; 352 9.9 77.7 1.2 15.6 ; ml=0.8 portion=70
+tortilla, tortillabröd, vetetortilla, tortillas, wraps, majstortilla ; tortilla, flour tortilla, tortilla wrap, wrap, corn tortilla ; usda:18364 ; 306 8.2 49.4 8 3.5 ; st=45 pack=320
+tacoskal, tortillachips, nachochips, nachos ; taco shell, tortilla chip ; usda:18360 ; 476 6.4 63.5 21.8 6.7 ; st=13 pack=185 ml=0.15
+hamburgerbröd, briochebröd, korvbröd ; burger bun, brioche bun, bun, hot dog bun, bread roll, roll ; usda:18350 ; 279 9.8 50.1 3.9 1.8 ; st=60 pack=300
+pitabröd, liba, libabröd, tunnbröd, naanbröd, naan ; pitta bread, pitta, naan bread, naan, flatbread, chapati, pitta bread pocket ; usda:18041 ; 275 9.1 55.7 1.2 2.2 ; st=65 pack=300
+bröd, surdegsbröd, baguette, ciabatta, formfranska, lantbröd, vitt bröd, toastbröd, focaccia, ljust bröd, dagsgammalt bröd, vitlöksbröd ; bread, crusty bread, sourdough, sourdough bread, white bread, baguette, ciabatta, toast, bread slice, focaccia ; usda:18029 ; 272 10.8 51.9 2.4 2.2 ; slice=35 st=60 portion=60 pack=400 ml=0.15
+rågbröd, grovt bröd, fullkornsbröd, danskt rågbröd, kavring, mörkt bröd ; rye bread, wholemeal bread, brown bread, granary bread ; usda:18060 ; 259 8.5 48.3 3.3 5.8 ; slice=40 st=40
+knäckebröd ; crispbread ; usda:18216 ; 366 7.9 82.2 1.3 16.5 ; st=12
+krutonger ; crouton ; label ; 450 11 60 18 4 ; ml=0.15 pack=100
+ströbröd, panko, pankoströbröd ; breadcrumb, panko breadcrumb, panko, fresh breadcrumb, white breadcrumb, dried breadcrumb ; usda:18079 ; 395 13.3 72 5.3 4.5 ; ml=0.45
+pommes frites, pommes, strips, klyftpotatis, potatisbullar, rösti ; oven chip, chip, french fry, fry, potato wedge, frozen chip ; usda:31029 ; 166 2.6 22.2 7.5 2.4 ; portion=150 pack=700
+potatismos ; mashed potato, mash ; label ; 95 2 15 3 1.4 ; ml=1 portion=200
+havregryn ; porridge oat, oat, rolled oat ; usda:20038 ; 389 16.9 66.3 6.9 10.6 ; ml=0.4
+vetemjöl, mjöl, vetemjöl special, tipo 00, självjäsande mjöl, dinkelmjöl ; plain flour, flour, self-raising flour, strong white flour, white flour, bread flour, all-purpose flour ; usda:20581 ; 364 10.3 76.3 1 2.7 ; ml=0.6
+fullkornsmjöl, grahamsmjöl, rågmjöl, rågsikt ; wholemeal flour, rye flour ; usda:20080 ; 340 13.2 72 2.5 10.7 ; ml=0.6
+mannagryn, polenta, majsmjöl ; semolina, polenta, cornmeal ; usda:20066 ; 360 12.7 72.8 1.1 3.9 ; ml=0.75
+maizena, majsstärkelse, potatismjöl, potatisstärkelse, maizenamjöl, redning, idealmjöl ; cornflour, cornstarch, potato starch, arrowroot ; usda:20027 ; 381 0.3 91.3 0.1 0.9 ; ml=0.65
+mandelmjöl ; ground almond, almond flour ; usda:12061 ; 579 21.1 21.6 49.9 12.5 ; ml=0.45
+smördeg ; puff pastry, ready-rolled puff pastry, puff pastry sheet ; usda:18337*0.75 ; 413.2 5.5 33.8 28.6 1.1 ; pack=275 st=85
+pajdeg, mördeg ; shortcrust pastry, shortcrust ; usda:18334 ; 457 6.2 48.6 26.1 2.5 ; pack=275
+filodeg ; filo pastry, filo, filo pastry sheet ; usda:18338 ; 299 7.1 52.6 6 1.9 ; pack=250 st=20
+pizzadeg, pizzabotten ; pizza dough, pizza base ; label ; 250 8 49 2.5 2.5 ; pack=400
+
+# dairy
+mjölk, standardmjölk ; milk, whole milk, full-fat milk ; usda:01077 ; 61 3.1 4.8 3.2 0 ; ml=1.03
+mellanmjölk ; semi-skimmed milk ; label ; 47 3.5 4.9 1.5 0 ; ml=1.03
+lättmjölk, minimjölk ; skimmed milk, skim milk ; usda:01085 ; 34 3.4 5 0.1 0 ; ml=1.03
+filmjölk, kärnmjölk ; buttermilk, kefir ; label ; 58 3.4 4.4 3 0 ; ml=1.03
+havredryck, havremjölk, sojamjölk, mandelmjölk, sojadryck ; oat milk, soya milk, almond milk, soy milk ; label ; 45 1.2 6 1.6 0.8 ; ml=1.03
+vispgrädde, grädde ; double cream, whipping cream, heavy cream, cream ; label ; 350 2.1 3 36 0 ; ml=1 pack=300
+matlagningsgrädde, matgrädde, kaffegrädde, gräddmjölk ; single cream, light cream, cooking cream ; label ; 155 3 4 14.5 0 ; ml=1 pack=250
+havregrädde, växtbaserad grädde, imat, sojagrädde ; oat cream, soya cream, vegan cream ; label ; 150 1 6 13 0.8 ; ml=1 pack=250
+crème fraiche, creme fraiche, cremefraiche, smetana ; crème fraîche, creme fraiche, full-fat crème fraîche ; label ; 300 2.3 3 31 0 ; ml=1 pack=200
+lätt crème fraiche, matlagnings crème fraiche, crème fraiche lätt, gräddfil ; half-fat crème fraîche, low-fat crème fraîche, soured cream, sour cream ; label ; 150 3 5 13 0 ; ml=1.02 pack=300
+yoghurt, naturell yoghurt, naturyoghurt, matlagningsyoghurt ; natural yogurt, plain yogurt, yogurt, yoghurt, natural yoghurt ; usda:01116 ; 61 3.5 4.7 3.2 0 ; ml=1.03 pack=500
+turkisk yoghurt, grekisk yoghurt, matyoghurt ; greek yogurt, greek yoghurt, greek-style yogurt, thick yogurt ; label ; 120 4 4.5 10 0 ; ml=1.03 pack=500
+kvarg, kesella ; quark, fromage frais ; label ; 62 11 4 0.2 0 ; ml=1.05 pack=250
+keso, cottage cheese ; cottage cheese ; label ; 97 12 2 4 0 ; ml=0.95 pack=250
+smör, osaltat smör, rumsvarmt smör, brynt smör, ghee ; butter, unsalted butter, salted butter, ghee ; usda:01001 ; 717 0.8 0.1 81.1 0 ; ml=0.95 st=15 dollop=15
+margarin, flytande margarin, smör-&rapsolja, bregott ; margarine, spread ; usda:04610 ; 717 0.2 0.7 80.7 0 ; ml=0.95 st=15 dollop=15
+ost, hushållsost, prästost, herrgårdsost, grevéost, greveost, gouda, edamer, riven ost, västerbottensost, västerbottenost, cheddar, cheddarost, gruyère, emmentaler, manchego, pizzaost ; cheese, cheddar, mature cheddar, gruyère, gouda, emmental, grated cheese, red leicester, manchego, extra mature cheddar, gruyere ; usda:01009 ; 404 22.9 3.1 33.3 0 ; ml=0.4 slice=15 pack=150 st=15
+mozzarella, mozzarellaost, buffelmozzarella, burrata, minimozzarella ; mozzarella, mozzarella ball, buffalo mozzarella, burrata, grated mozzarella ; label ; 255 18 1.5 19.5 0 ; st=125 pack=125 ml=0.45 slice=20
+parmesan, parmesanost, parmigiano reggiano, grana padano, riven parmesan, pecorino, lagrad ost ; parmesan, parmigiano reggiano, grana padano, pecorino, grated parmesan, vegetarian parmesan ; usda:01033 ; 392 35.8 3.2 25.8 0 ; ml=0.4 st=20 pack=150
+fetaost, feta, salladsost, vitost ; feta, feta cheese ; usda:01019 ; 264 14.2 4.1 21.3 0 ; ml=0.6 pack=150 st=150
+halloumi, halloumiost, grillost, eldost ; halloumi, halloumi cheese, paneer ; label ; 325 21.5 2 26 0 ; pack=200 st=200 slice=25
+getost, chèvre, chevre ; goat's cheese, goat cheese ; usda:01159 ; 264 18.5 0 21.1 0 ; slice=20 pack=100 st=100 ml=0.5
+ädelost, blåmögelost, gorgonzola, blåmögel, stilton, roquefort ; blue cheese, stilton, gorgonzola, dolcelatte, roquefort ; usda:01004 ; 353 21.4 2.3 28.7 0 ; ml=0.55 pack=150
+brie, camembert, taleggio ; brie, camembert, taleggio ; usda:01006 ; 334 20.8 0.5 27.7 0 ; st=200 slice=20 pack=200
+ricotta ; ricotta ; usda:01036 ; 174 11.3 3 13 0 ; ml=1 pack=250
+mascarpone ; mascarpone ; label ; 410 4.5 4.5 41.5 0 ; ml=1 pack=250
+färskost, philadelphiaost, philadelphia, vitlöksost ; cream cheese, soft cheese, full-fat soft cheese, garlic and herb soft cheese ; label ; 235 5.5 4.3 22 0 ; ml=1 pack=200
+mjukost ; cheese spread ; label ; 220 11 5 17.5 0 ; ml=1
+
+# pantry
+kokosmjölk, kokosgrädde ; coconut milk, coconut cream, full-fat coconut milk, tin coconut milk, can coconut milk ; label ; 180 1.6 2.5 18 0.3 ; ml=1 can=400 pack=250
+lätt kokosmjölk, kokosmjölk light ; reduced-fat coconut milk, light coconut milk, low-fat coconut milk, half-fat coconut milk ; label ; 75 0.7 1.7 7.2 0.2 ; ml=1 can=400
+kokosflingor, riven kokos ; desiccated coconut, coconut flake ; label ; 660 6.9 23.7 64.5 16.3 ; ml=0.35
+olivolja, neutral olja, rapsolja, matolja, solrosolja, olja, frityrolja, stekolja, jordnötsolja, chiliolja, tryffelolja ; olive oil, extra virgin olive oil, vegetable oil, sunflower oil, rapeseed oil, oil, groundnut oil, cooking oil, chilli oil ; usda:04053 ; 884 0 0 100 0 ; ml=0.92 st=10
+sesamolja ; sesame oil, toasted sesame oil ; usda:04058 ; 884 0 0 100 0 ; ml=0.92
+kokosolja ; coconut oil ; usda:04047 ; 892 0 0 99.1 0 ; ml=0.92
+soja, sojasås, japansk soja, kinesisk soja, ljus soja, mörk soja, tamari, kecap manis ; soy sauce, light soy sauce, dark soy sauce, tamari, low-salt soy sauce, reduced-salt soy sauce ; usda:16123 ; 53 8.1 4.9 0.6 0.8 ; ml=1.15
+fisksås ; fish sauce ; usda:06179 ; 35 5.1 3.6 0 0 ; ml=1.15
+ostronsås, hoisinsås, teriyakisås ; oyster sauce, hoisin sauce, teriyaki sauce, black bean sauce ; usda:06175*0.6 ; 132 2 26.4 2 1.7 ; ml=1.2
+sweet chilisås, chilisås, sweet chili sauce, sweet chili ; sweet chilli sauce, chilli sauce, chilli jam ; label ; 200 0.5 48 0.5 1 ; ml=1.2
+sriracha, tabasco, stark sås, sambal oelek, harissa, chilipasta, gochujang ; sriracha, tabasco, hot sauce, harissa, harissa paste, sambal oelek, chilli paste, gochujang, rose harissa ; usda:06631 ; 93 1.9 19.2 0.9 2.2 ; ml=1.1
+worcestershiresås, hp-sås ; worcestershire sauce ; usda:06971 ; 78 0 19.5 0 0 ; ml=1.1
+bbq-sås, barbecuesås, grillsås ; barbecue sauce, bbq sauce ; usda:06150 ; 172 0.8 40.8 0.6 0.9 ; ml=1.15
+salsa, tacosås, tomatsalsa ; salsa, tomato salsa, taco sauce ; usda:06164 ; 29 1.5 6.6 0.2 1.9 ; ml=1.05 can=230 jar=230
+bearnaisesås, bearnaise, hollandaise, hollandaisesås ; béarnaise sauce, hollandaise sauce ; label ; 450 1.2 5 47 0 ; ml=1 pack=230
+ketchup, tomatketchup ; tomato ketchup, ketchup ; usda:11935 ; 101 1 27.4 0.1 0.3 ; ml=1.15
+senap, dijonsenap, grovkornig senap, skånsk senap ; dijon mustard, wholegrain mustard, mustard, english mustard, american mustard ; label ; 140 6.5 8 9 4 ; ml=1.05
+majonnäs, chilimajonnäs, vitlöksmajonnäs, aioli, remouladsås ; mayonnaise, mayo, aioli ; label ; 700 1.2 2 77 0 ; ml=0.93
+dressing, caesardressing, vinägrett ; salad dressing, caesar dressing, vinaigrette ; label ; 350 1.5 8 35 0.3 ; ml=1
+pesto, grön pesto, röd pesto ; pesto, green pesto, basil pesto, red pesto ; usda:06627 ; 426 5 6.1 42.4 1.7 ; ml=1 can=190 jar=190
+currypasta, röd currypasta, grön currypasta, tikka masala pasta ; curry paste, thai green curry paste, thai red curry paste, red curry paste, tikka masala paste, korma paste, madras paste ; label ; 120 2.5 12 6.5 4 ; ml=1.1
+tahini, sesampasta ; tahini ; usda:12166 ; 595 17 21.2 53.8 9.3 ; ml=1.05
+misopasta, miso ; miso, miso paste, white miso ; usda:16112 ; 198 12.8 25.4 6 5.4 ; ml=1.15
+buljongtärning, buljongtärningar, grönsaksbuljongtärning, hönsbuljongtärning, köttbuljongtärning, kycklingbuljongtärning, fiskbuljongtärning, buljongpulver ; stock cube, vegetable stock cube, chicken stock cube, beef stock cube, stock pot, bouillon powder ; label ; 250 14 20 12 0 ; st=10 cube=10 ml=0.8
+buljong, grönsaksbuljong, kycklingbuljong, hönsbuljong, köttbuljong, fiskbuljong, svampbuljong ; stock, vegetable stock, chicken stock, beef stock, fish stock, hot stock, broth, lamb stock ; label ; 5 0.4 0.4 0.2 0 ; ml=1 cube=10 st=10
+fond, kalvfond, kycklingfond, oxfond, grönsaksfond, viltfond, fiskfond, svampfond, hummerfond ; concentrated stock, liquid stock ; label ; 65 5 9 0.5 0 ; ml=1.15 st=10
+honung, flytande honung ; honey, clear honey, runny honey ; usda:19296 ; 304 0.3 82.4 0 0.2 ; ml=1.4
+sirap, ljus sirap, mörk sirap, lönnsirap, agavesirap ; golden syrup, maple syrup, treacle, agave syrup, black treacle ; label ; 310 0.1 77 0.1 0 ; ml=1.35
+socker, strösocker, råsocker, rörsocker, farinsocker, muscovadosocker, palmsocker, pärlsocker ; sugar, caster sugar, golden caster sugar, light brown soft sugar, brown sugar, granulated sugar, muscovado sugar, palm sugar, demerara sugar, soft brown sugar ; usda:19335 ; 387 0 100 0 0 ; ml=0.88 st=4
+florsocker, vaniljsocker ; icing sugar, vanilla sugar ; usda:19336 ; 389 0 99.8 0 0 ; ml=0.55
+jordnötssmör ; peanut butter, smooth peanut butter, crunchy peanut butter ; usda:16098 ; 598 22.2 22.3 51.4 5 ; ml=1.05
+jordnötter, salta jordnötter, saltade jordnötter ; peanut, salted peanut, roasted peanut ; label ; 610 26 13 50 8 ; ml=0.6
+cashewnötter, cashew ; cashew, cashew nut ; usda:12087 ; 553 18.2 30.2 43.9 3.3 ; ml=0.6
+valnötter, pekannötter ; walnut, walnut half, pecan ; usda:12155 ; 654 15.2 13.7 65.2 6.7 ; ml=0.45 st=5
+mandel, mandlar, hasselnötter, sötmandel, mandelspån, nötter, pistagenötter ; almond, flaked almond, blanched almond, hazelnut, mixed nut, pistachio, nut ; usda:12061 ; 579 21.1 21.6 49.9 12.5 ; ml=0.6 st=1.2
+pinjenötter ; pine nut ; usda:12147 ; 673 13.7 13.1 68.4 3.7 ; ml=0.6
+sesamfrön, sesamfrö, vita sesamfrön, solrosfrön, solroskärnor, pumpafrön, pumpakärnor, chiafrön, linfrön ; sesame seed, sunflower seed, pumpkin seed, mixed seed, chia seed, linseed, poppy seed, nigella seed ; usda:12023 ; 573 17.7 23.4 49.7 11.8 ; ml=0.6
+vinäger, vitvinsvinäger, rödvinsvinäger, äppelcidervinäger, risvinäger, ättika, ättiksprit, sherryvinäger ; vinegar, white wine vinegar, red wine vinegar, cider vinegar, rice vinegar, sherry vinegar, malt vinegar ; usda:02068 ; 19 0 0.3 0 0 ; ml=1.01
+balsamvinäger, balsamico, crema di balsamico, balsamicoglaze ; balsamic vinegar, balsamic glaze ; usda:02069 ; 88 0.5 17 0 0 ; ml=1.06
+vitt vin, torrt vitt vin, matlagningsvin, vin, champagne, vermouth ; white wine, dry white wine, wine, vermouth ; usda:14106 ; 82 0.1 2.6 0 0 ; ml=0.99
+rödvin, rött vin, portvin, madeira ; red wine, port, marsala, madeira ; usda:14096 ; 85 0.1 2.6 0 0 ; ml=0.99
+sherry, risvin, mirin, shaoxingvin, sake ; sherry, dry sherry, mirin, rice wine, shaohsing rice wine, shaoxing wine, sake ; label ; 150 0.2 14 0 0 ; ml=1.02
+konjak, whisky, cognac, sprit, rom sprit ; brandy, cognac, whisky, calvados ; label ; 230 0 0 0 0 ; ml=0.95
+öl, ljust öl, mörkt öl, folköl ; beer, ale, stout, lager ; usda:14003 ; 43 0.5 3.5 0 0 ; ml=1.01 can=330 bottle=330
+jäst, torrjäst ; yeast, fast-action dried yeast, dried yeast, easy-bake yeast ; usda:18374 ; 105 8.4 18.1 1.9 8.1 ; pack=50 ml=0.7
+bakpulver, bikarbonat ; baking powder, bicarbonate of soda, baking soda ; usda:18369 ; 53 0 27.7 0 0.2 ; ml=0.9
+kakao, kakaopulver ; cocoa, cocoa powder ; usda:19165 ; 228 19.6 57.9 13.7 37 ; ml=0.45
+choklad, mörk choklad, mjölkchoklad ; dark chocolate, chocolate, plain chocolate, milk chocolate ; usda:19904 ; 598 7.8 45.9 42.6 10.9 ; pack=100 st=5
+rostad lök, rostade lök ; crispy onion, crispy fried onion, fried onion ; label ; 590 6 40 44 5 ; ml=0.25 pack=200
+gelatinblad ; gelatine leaf ; label ; 340 85 0 0 0 ; st=2
+kaffe, espresso, starkt kaffe ; coffee, espresso ; label ; 2 0.1 0 0 0 ; ml=1
+
+# seasoning: weightless when no amount is given
+salt, flingsalt, havssalt, grovsalt, örtsalt ; salt, sea salt, flaky sea salt, flaked sea salt ; usda:02047 ; 0 0 0 0 0 ; ml=1.2 seasoning=1
+vatten, kallt vatten, varmt vatten, kokande vatten, pastavatten, is, isbitar ; water, boiling water, cold water, ice cube, ice, pasta water ; label ; 0 0 0 0 0 ; ml=1 seasoning=1
+peppar, svartpeppar, vitpeppar, kryddpeppar, rosépeppar, nymalen peppar, svartpepparkorn, vitpepparkorn, kryddpepparkorn, pepparkorn, citronpeppar, sichuanpeppar ; black pepper, ground black pepper, peppercorn, white pepper, allspice, freshly ground black pepper, sichuan peppercorn, pepper ; usda:02030 ; 251 10.4 64 3.3 25.3 ; ml=0.5 st=0.05 seasoning=1
+paprikapulver, rökt paprikapulver, chilipulver, chiliflakes, chiliflingor, chilliflakes, cayennepeppar, ancho chili ; paprika, smoked paprika, sweet smoked paprika, chilli powder, chilli flake, cayenne pepper, cayenne, mild chilli powder ; usda:02028 ; 282 14.1 54 12.9 34.9 ; ml=0.46 seasoning=1
+spiskummin, kummin, korianderfrö, mald koriander, malen koriander, fänkålsfrö, senapsfrön, senapspulver, bockhornsklöver ; ground cumin, cumin, cumin seed, coriander seed, ground coriander, fennel seed, mustard seed, mustard powder, fenugreek, caraway seed ; usda:02014 ; 375 17.8 44.2 22.3 10.5 ; ml=0.42 seasoning=1
+curry, currypulver, garam masala, gurkmeja, malen ingefära, kanel, kanelstång, kardemumma, muskot, muskotnöt, nejlika, kryddnejlika, kryddnejlikor, stjärnanis, saffran, ras el hanout, five spice, vaniljstång, vaniljpulver ; curry powder, garam masala, turmeric, ground turmeric, ground ginger, cinnamon, ground cinnamon, cinnamon stick, cardamom, cardamom pod, nutmeg, clove, ground clove, star anise, saffron, ras el hanout, chinese five spice, vanilla extract, vanilla pod, five-spice powder ; usda:02015 ; 325 14.3 55.8 14 53.2 ; ml=0.42 st=1 pack=0.5 seasoning=1
+torkad timjan, torkad oregano, oregano, torkad basilika, torkad rosmarin, torkad dragon, italiensk kryddblandning, örtkryddor, torkad mynta, herbes de provence, torkade örter, mejram, lagerblad, lagerbärsblad, limeblad, kaffirlimeblad ; dried oregano, oregano, dried thyme, dried mixed herb, dried basil, dried rosemary, dried herb, italian seasoning, herbes de provence, bay leaf, dried sage, marjoram, kaffir lime leaf, lime leaf, dried mint, curry leaf ; usda:02027 ; 265 9 68.9 4.3 42.5 ; ml=0.2 st=0.3 blad=0.3 sprig=1 seasoning=1
+vitlökspulver, lökpulver, torkad vitlök ; garlic powder, onion powder, garlic granule, onion granule ; usda:02020 ; 331 16.6 72.7 0.7 9 ; ml=0.6 seasoning=1
+tacokrydda, tacokryddmix, fajitakrydda, grillkrydda, kycklingkrydda, cajunkrydda, piri piri, kryddmix, köttbullskrydda, jerk ; taco seasoning, fajita seasoning, cajun seasoning, fajita spice mix, jerk seasoning, cajun spice, piri-piri seasoning, spice mix ; usda:02075 ; 322 4.5 58 0 13.3 ; ml=0.5 pack=28 seasoning=1

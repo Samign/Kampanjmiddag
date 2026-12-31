@@ -13,6 +13,9 @@ export const minutes = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m
 
 export const icon = (name) => `<span class="material-symbols-outlined" aria-hidden="true">${name}</span>`;
 
+/** "koket.se": the site a recipe comes from. */
+export const siteName = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
+
 /** "2 för 50 kr" or "39,90 kr/kg", and what it normally costs. */
 export function priceText(offer) {
     const unit = offer.price_unit === 'kg' ? '/kg' : '';

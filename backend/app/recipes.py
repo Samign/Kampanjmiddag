@@ -1,4 +1,4 @@
-"""Finds recipes on recept.se for the ingredients on offer, and reads each recipe page once.
+"""Finds recipes for the ingredients on offer (sites: app/sites.py), and reads each recipe page once.
 
 Reading a page, most reliable first (as in FoodDecider's parser service):
   1. schema.org data (exact ingredient lines, servings, time)
@@ -16,28 +16,38 @@ import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Optional
-from urllib.parse import quote, urljoin, urlsplit
 
 import httpx
 import psycopg
 from bs4 import BeautifulSoup
 from json_repair import repair_json
+from psycopg.types.json import Jsonb
 
 from .browser import Browser
 from .config import settings
+from .ingredients import refine
 from .llm import LLM
-from .nutrition.calculator import NUTRIENTS, grams, per_serving
+from .nutrition.calculator import NUTRIENTS, per_serving
 from .nutrition.matcher import Matcher
 from .nutrition.translator import translate
+from .nutrition.weigh import weigh
 from .parsing.ingredient_parser import ingredients_from_page, parse_ingredient_line, repair_model_ingredient
 from .parsing.page_sections import article_html, ingredient_sections_from_html, recipe_from_article
 from .products import ingredient_key
+from .robots import Robots
+from .robots import fetch as fetch_robots
+from .sites import Site, language
+from .vocabulary import food_key_en
 
 log = logging.getLogger(__name__)
-SITE = "https://recept.se"
 MAX_PAGE_BYTES = 3 * 1024 * 1024
+PLAUSIBLE_KCAL = (40, 2500)       # per serving
 # In every recipe, never the reason to pick one
 _STAPLES = {"salt", "peppar", "vatten", "svartpeppar", "vitpeppar", "flingsalt", "havssalt", "salt peppar", "peppar salt"}
+
+
+class NotAllowed(Exception):
+    """The site's robots.txt says no. Not an error to retry."""
 
 
 @dataclass(slots=True)
@@ -49,6 +59,7 @@ class Recipe:
     image_url: Optional[str] = None
     servings: Optional[int] = None
     minutes: Optional[int] = None
+    nutrition: Optional[dict] = None         # per serving, as the page itself states it
 
 
 # ── Reading a page ───────────────────────────────────────────────────────────
@@ -73,6 +84,28 @@ def parse_servings(value: Any) -> Optional[int]:
     match = re.search(r"\d+", str(value or ""))
     number = int(match[0]) if match else 0
     return number if 0 < number <= 100 else None
+
+
+def parse_nutrition(value: Any) -> Optional[dict]:
+    """schema.org NutritionInformation -> our names, or None unless it adds up."""
+    if not isinstance(value, dict):
+        return None
+
+    def read(key: str) -> Optional[float]:
+        match = re.search(r"\d+(?:[.,]\d+)?", str(value.get(key) or ""))
+        return float(match[0].replace(",", ".")) if match else None
+
+    kcal, protein, carbs, fat = map(read, ("calories", "proteinContent", "carbohydrateContent", "fatContent"))
+    if None in (kcal, protein, carbs, fat):
+        return None
+    expected = 4 * protein + 4 * carbs + 9 * fat
+    # recept.se writes calories where others write kilocalories, and some sites kilojoule
+    for factor in (1, 1000, 4.184):
+        found = kcal / factor
+        if PLAUSIBLE_KCAL[0] <= found <= PLAUSIBLE_KCAL[1] and abs(found - expected) <= max(25, 0.25 * found):
+            return {"kcal": round(found, 1), "protein_g": protein, "carbs_g": carbs, "fat_g": fat,
+                    "fiber_g": read("fiberContent")}
+    return None
 
 
 def find_jsonld_recipe(soup: BeautifulSoup) -> Optional[dict]:
@@ -159,7 +192,8 @@ def read_page(html: str, url: str) -> Page:
         recipe = Recipe(url, title, parsed_by, items, image,
                         parse_servings(ld.get("recipeYield")) or (parse_servings(portions[1]) if portions else None),
                         parse_minutes(ld.get("totalTime"))
-                        or ((parse_minutes(ld.get("prepTime")) or 0) + (parse_minutes(ld.get("cookTime")) or 0)) or None)
+                        or ((parse_minutes(ld.get("prepTime")) or 0) + (parse_minutes(ld.get("cookTime")) or 0)) or None,
+                        parse_nutrition(ld.get("nutrition")))
     return Page(soup, recipe, title, image, text[:6000], names_only)
 
 
@@ -216,39 +250,59 @@ async def read_with_llm(llm: LLM, page: Page, url: str) -> Optional[Recipe]:
 # ── Fetching ─────────────────────────────────────────────────────────────────
 
 class RecipeSite:
-    def __init__(self, http: httpx.AsyncClient, browser: Browser, llm: LLM):
-        self.http, self.browser, self.llm = http, browser, llm
+    """One recipe site: searches it and reads its pages, at the pace its robots.txt asks for."""
+
+    def __init__(self, site: Site, http: httpx.AsyncClient, browser: Browser, llm: LLM):
+        self.site, self.http, self.browser, self.llm = site, http, browser, llm
+        self._robots: Optional[Robots] = None
         self._next = 0.0
         self._static_misses = 0
 
+    @property
+    def name(self) -> str:
+        return self.site.name
+
+    async def _allowed(self, url: str) -> bool:
+        if self._robots is None:
+            self._robots = await fetch_robots(self.http, self.site.base)
+        return self._robots.allows(url)
+
     async def _wait(self):
-        """At most one request per recipe_delay_s, as robots.txt asks."""
         now = time.monotonic()
         await asyncio.sleep(max(0.0, self._next - now))
-        self._next = time.monotonic() + settings().recipe_delay_s
+        self._next = time.monotonic() + max(settings().recipe_delay_s, self._robots.delay if self._robots else 0)
 
     async def search(self, term: str) -> list[str]:
+        url = self.site.search_url(term)
+        if url is None:
+            return []
+        if not await self._allowed(url):
+            raise NotAllowed(f"{self.name} doesn't allow its search to be used (robots.txt)")
         await self._wait()
         async with self.browser.page() as page:
-            await page.goto(f"{SITE}/sok?q={quote(term)}", wait_until="domcontentloaded")
+            await page.goto(url, wait_until="domcontentloaded")
             try:
-                await page.wait_for_selector("a[href*='/recept/']", state="attached", timeout=10_000)
+                await page.wait_for_selector(self.site.links, state="attached", timeout=10_000)
             except Exception:
                 return []
-            links = await page.eval_on_selector_all("a[href*='/recept/']", "as => as.map(a => a.getAttribute('href'))")
-        return recipe_links(links)[: settings().recipes_per_term]
+            links = await page.eval_on_selector_all(self.site.links, "as => as.map(a => a.getAttribute('href'))")
+        return self.site.recipe_links(links)[: settings().recipes_per_term]
 
     async def recipe(self, url: str) -> Optional[Recipe]:
+        if not await self._allowed(url):
+            return None
         page = None
         # Plain HTTP is much cheaper than a browser. Stop trying once the site has shown it needs one.
-        if self._static_misses < 3:
+        if self._static_misses < 3 or self.site.structured_only:
             await self._wait()
             response = await self.http.get(url)
             response.raise_for_status()
             page = read_page(response.text[:MAX_PAGE_BYTES], url)
-            if page.recipe:
+            if page.recipe and (page.recipe.parsed_by == "jsonld" or not self.site.structured_only):
                 self._static_misses = 0
                 return page.recipe
+            if self.site.structured_only:
+                return None                            # an article or a theme page among the search results
             self._static_misses += 1
         await self._wait()
         async with self.browser.page() as tab:
@@ -273,16 +327,6 @@ class RecipeSite:
         return Recipe(url, page.title, "datalayer", items, page.image) if items and page.title else None
 
 
-def recipe_links(hrefs: list[str]) -> list[str]:
-    """Recipe pages on the site itself, without duplicates or query strings, in the site's order."""
-    links = {}
-    for href in hrefs:
-        parts = urlsplit(urljoin(SITE, href or ""))
-        if parts.hostname in ("recept.se", "www.recept.se") and re.fullmatch(r"/recept/[^/]+/?", parts.path):
-            links[f"{SITE}{parts.path.rstrip('/')}"] = None
-    return list(links)
-
-
 # ── Saving ───────────────────────────────────────────────────────────────────
 
 def _amount(item: dict) -> Optional[float]:
@@ -292,59 +336,86 @@ def _amount(item: dict) -> Optional[float]:
         return None
 
 
-async def save(conn: psycopg.Connection, llm: LLM, matcher: Matcher, recipe: Recipe) -> int:
-    english = await translate(conn, llm, {i["ingredient"]: i.get("raw") or i["ingredient"] for i in recipe.ingredients})
-    rows, counted = [], []
-    for position, item in enumerate(recipe.ingredients):
-        name, amount = item["ingredient"], _amount(item)
-        food = matcher.match(name, english.get(name.lower()))
-        weight = grams(name, amount, item.get("unit"), food)
+def _key(name: str, lang: str) -> Optional[str]:
+    """What the ingredient is matched to the shops' offers on."""
+    if lang == "en":
+        key = food_key_en(name)              # an English name that isn't known can't match a Swedish product anyway
+    else:
         key = ingredient_key(name)
-        rows.append((position, item.get("raw") or name, name, amount, item.get("unit"),
-                     None if key in _STAPLES else key, food["id"] if food else None, weight))
+    return None if key in _STAPLES else key
+
+
+def _count(matcher: Matcher, items: list[dict], english: dict[str, str], lang: str, servings: Optional[int],
+           site_nutrition: Optional[dict]) -> tuple[list[tuple], dict]:
+    """(one row per ingredient, the recipe's nutrition). Used for new recipes and for recalculating saved ones."""
+    rows, counted = [], []
+    for position, item in enumerate(items):
+        name = item["ingredient"]
+        food = matcher.match(name, english.get(name.lower()), lang)
+        weight = weigh(item, food)
+        rows.append((position, item.get("raw") or name, name, _amount(item), item.get("unit"), _key(name, lang),
+                     food["id"] if food else None, weight))
         counted.append((weight, food))
-    values = per_serving(counted, recipe.servings)
+    values = per_serving(counted, servings)
+    values["source"] = "calculated"
+    # Outside this something was misread: a pot of oil counted as eaten, or 40 portions taken for 4
+    if values["reliable"] and not PLAUSIBLE_KCAL[0] <= values["kcal"] <= PLAUSIBLE_KCAL[1]:
+        values["reliable"] = False
+    if not values["reliable"] and site_nutrition:
+        values |= site_nutrition | {"reliable": True, "source": "site"}
+    return rows, values
+
+
+_VALUES = (*NUTRIENTS, "counted", "total", "reliable", "source")
+
+
+async def save(conn: psycopg.Connection, llm: LLM, matcher: Matcher, recipe: Recipe) -> int:
+    lang = language(recipe.url)
+    items = [refine(i) for i in recipe.ingredients]
+    english = {} if lang == "en" else await translate(
+        conn, llm, {i["ingredient"]: i.get("raw") or i["ingredient"] for i in items})
+    rows, values = _count(matcher, items, english, lang, recipe.servings, recipe.nutrition)
     with conn.transaction(), conn.cursor() as cur:
         recipe_id = cur.execute(
-            """INSERT INTO recipes (url, title, image_url, servings, minutes, parsed_by, kcal, protein_g, carbs_g, fat_g,
-                                    fiber_g, counted, total, reliable)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """INSERT INTO recipes (url, title, image_url, servings, minutes, parsed_by, site_nutrition, kcal, protein_g,
+                                    carbs_g, fat_g, fiber_g, counted, total, reliable, nutrition_source)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                ON CONFLICT (url) DO UPDATE SET title = EXCLUDED.title, image_url = EXCLUDED.image_url,
                    servings = EXCLUDED.servings, minutes = EXCLUDED.minutes, parsed_by = EXCLUDED.parsed_by,
+                   site_nutrition = EXCLUDED.site_nutrition,
                    kcal = EXCLUDED.kcal, protein_g = EXCLUDED.protein_g, carbs_g = EXCLUDED.carbs_g,
                    fat_g = EXCLUDED.fat_g, fiber_g = EXCLUDED.fiber_g, counted = EXCLUDED.counted,
-                   total = EXCLUDED.total, reliable = EXCLUDED.reliable, fetched_at = now()
+                   total = EXCLUDED.total, reliable = EXCLUDED.reliable,
+                   nutrition_source = EXCLUDED.nutrition_source, fetched_at = now()
                RETURNING id""",
             (recipe.url, recipe.title, recipe.image_url, recipe.servings, recipe.minutes, recipe.parsed_by,
-             *(values[k] for k in (*NUTRIENTS, "counted", "total", "reliable")))).fetchone()["id"]
-        cur.execute("DELETE FROM recipe_ingredients WHERE recipe_id = %s", (recipe_id,))
-        cur.executemany(
-            """INSERT INTO recipe_ingredients (recipe_id, position, raw, name, amount, unit, food_key, food_id, grams)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""", [(recipe_id, *r) for r in rows])
+             Jsonb(recipe.nutrition) if recipe.nutrition else None,
+             *(values[k] for k in _VALUES))).fetchone()["id"]
+        _save_ingredients(cur, recipe_id, rows)
     return recipe_id
+
+
+def _save_ingredients(cur: psycopg.Cursor, recipe_id: int, rows: list[tuple]) -> None:
+    cur.execute("DELETE FROM recipe_ingredients WHERE recipe_id = %s", (recipe_id,))
+    cur.executemany(
+        """INSERT INTO recipe_ingredients (recipe_id, position, raw, name, amount, unit, food_key, food_id, grams)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""", [(recipe_id, *r) for r in rows])
 
 
 def recalculate(conn: psycopg.Connection) -> int:
     """New keys and nutrition for the recipes already saved (after a food import or new word lists)."""
     matcher = Matcher(conn)
     english = {r["source_name"]: r["name_en"] for r in conn.execute("SELECT * FROM ingredient_translations")}
-    recipes = conn.execute("SELECT id, servings FROM recipes").fetchall()
+    recipes = conn.execute("SELECT id, url, servings, site_nutrition FROM recipes").fetchall()
     for recipe in recipes:
-        items = conn.execute("SELECT position, name, amount, unit FROM recipe_ingredients WHERE recipe_id = %s",
-                             (recipe["id"],)).fetchall()
-        rows, counted = [], []
-        for item in items:
-            food = matcher.match(item["name"], english.get(item["name"].lower()))
-            weight = grams(item["name"], item["amount"], item["unit"], food)
-            key = ingredient_key(item["name"])
-            rows.append((None if key in _STAPLES else key, food["id"] if food else None, weight,
-                         recipe["id"], item["position"]))
-            counted.append((weight, food))
-        values = per_serving(counted, recipe["servings"])
+        items = conn.execute("""SELECT raw, name AS ingredient, amount::float, unit FROM recipe_ingredients
+                                WHERE recipe_id = %s ORDER BY position""", (recipe["id"],)).fetchall()
+        # From the line as the page wrote it, so improvements to the parsing reach old recipes too
+        items = [refine(parse_ingredient_line(i["raw"]) or i) for i in items]
+        rows, values = _count(matcher, items, english, language(recipe["url"]), recipe["servings"], recipe["site_nutrition"])
         with conn.transaction(), conn.cursor() as cur:
-            cur.executemany("""UPDATE recipe_ingredients SET food_key = %s, food_id = %s, grams = %s
-                               WHERE recipe_id = %s AND position = %s""", rows)
+            _save_ingredients(cur, recipe["id"], rows)
             cur.execute("""UPDATE recipes SET kcal = %s, protein_g = %s, carbs_g = %s, fat_g = %s, fiber_g = %s,
-                                  counted = %s, total = %s, reliable = %s WHERE id = %s""",
-                        (*(values[k] for k in (*NUTRIENTS, "counted", "total", "reliable")), recipe["id"]))
+                                  counted = %s, total = %s, reliable = %s, nutrition_source = %s WHERE id = %s""",
+                        (*(values[k] for k in _VALUES), recipe["id"]))
     return len(recipes)

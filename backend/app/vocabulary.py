@@ -341,6 +341,9 @@ def _word_matches(word: str, name: str) -> bool:
     return not word.endswith(_NOT_COMPOUND.get(name, ("\0",)))
 
 
+word_matches = _word_matches              # also used by nutrition/own_foods.py
+
+
 def _is_trap(word: str) -> bool:
     if word in ("köttbull", "köttbulle") or word.endswith("fläsk"):      # not a bun, not a soft drink (läsk)
         return False
@@ -355,6 +358,197 @@ def food_key(text: str) -> str | None:
         return None
     for name, key in _NAMES:
         if all(any(_word_matches(w, n) for w in words) for n in name):
+            return key
+    return None
+
+
+# What the foods above are called in British recipes: the first name is searched for, all of them are recognised.
+# Leave out what has no good match in a Swedish shop's offers.
+_ENGLISH = """
+    kycklingfilé: chicken breast, chicken breast fillet, chicken mini fillet
+    kycklinglårfilé: chicken thigh, chicken thigh fillet, boneless chicken thigh
+    kycklinglår: chicken leg, bone-in chicken thigh, skin-on chicken thigh
+    kycklingklubba: chicken drumstick
+    kycklingvingar: chicken wing
+    kycklingfärs: chicken mince
+    kyckling: whole chicken, chicken
+    kalkon: turkey, turkey breast
+    anka: duck breast, duck leg
+    nötfärs: beef mince, minced beef, lean beef mince, steak mince
+    fläskfärs: pork mince, minced pork
+    lammfärs: lamb mince, minced lamb
+    vegofärs: vegetarian mince
+    fläskfilé: pork tenderloin, pork fillet
+    fläskkarré: pork shoulder, pork shoulder steak
+    fläskkotlett: pork chop, pork loin steak
+    revbensspjäll: pork rib, spare rib
+    sidfläsk: pork belly
+    bacon: bacon, streaky bacon, smoked bacon, bacon lardon
+    pancetta: pancetta
+    skinka: ham, cooked ham
+    prosciutto: prosciutto, parma ham, serrano ham
+    chorizo: chorizo, cooking chorizo
+    korv: sausage, pork sausage, chipolata
+    entrecôte: ribeye steak
+    ryggbiff: sirloin steak
+    oxfilé: beef fillet, fillet steak
+    högrev: braising steak, stewing beef, braising beef, chuck steak
+    bringa: beef brisket, brisket
+    lammkött: leg of lamb, lamb shoulder, lamb chop, lamb leg, lamb
+    lax: salmon fillet, salmon
+    kallrökt lax: smoked salmon
+    torsk: cod fillet, cod
+    kolja: haddock
+    vit fisk: white fish, white fish fillet
+    makrill: mackerel
+    tonfisk: tuna, tuna chunk
+    ansjovis: sprat
+    räkor: king prawn, prawn
+    musslor: mussel
+    ägg: egg
+    tofu: tofu
+    linser: red lentil, lentil, puy lentil, green lentil
+    kikärter: chickpea
+    bönor: kidney bean, black bean, cannellini bean, butter bean, mixed bean, haricot bean
+    potatis: potato, new potato, baking potato, floury potato
+    sötpotatis: sweet potato
+    morötter: carrot
+    palsternacka: parsnip
+    rotselleri: celeriac
+    rödbetor: beetroot
+    lök: onion
+    rödlök: red onion
+    schalottenlök: shallot, banana shallot
+    vitlök: garlic, garlic clove
+    purjolök: leek
+    salladslök: spring onion
+    tomater: tomato, plum tomato, vine tomato
+    körsbärstomater: cherry tomato
+    soltorkade tomater: sundried tomato, sun-dried tomato
+    paprika: red pepper, green pepper, yellow pepper, romano pepper
+    gurka: cucumber
+    zucchini: courgette
+    aubergine: aubergine
+    broccoli: broccoli, tenderstem broccoli, broccoli floret
+    blomkål: cauliflower, cauliflower floret
+    brysselkål: brussels sprout, sprout
+    vitkål: white cabbage, cabbage
+    rödkål: red cabbage
+    savojkål: savoy cabbage
+    spetskål: hispi cabbage, pointed cabbage
+    grönkål: kale
+    pak choi: pak choi
+    spenat: spinach, baby spinach
+    ruccola: rocket
+    sallad: lettuce, little gem lettuce, iceberg lettuce, romaine lettuce
+    champinjoner: chestnut mushroom, mushroom, button mushroom
+    avokado: avocado
+    majs: sweetcorn, corn on the cob
+    ärtor: frozen pea, pea
+    sockerärter: mangetout, sugar snap pea
+    haricots verts: green bean, french bean, fine green bean
+    sparris: asparagus, asparagus spear
+    fänkål: fennel bulb, fennel
+    selleri: celery, celery stick
+    pumpa: butternut squash, pumpkin
+    ingefära: ginger, root ginger
+    chili: red chilli, green chilli, chilli
+    citron: lemon, lemon juice
+    lime: lime, lime juice
+    apelsin: orange
+    äpple: apple
+    päron: pear
+    banan: banana
+    mango: mango
+    persilja: parsley
+    basilika: basil
+    koriander: coriander leaf, fresh coriander, coriander
+    dill: dill
+    gräslök: chive
+    mynta: mint
+    pasta: pasta, penne, linguine, tagliatelle, fusilli, rigatoni, macaroni, orzo
+    spaghetti: spaghetti
+    lasagneplattor: lasagne sheet
+    gnocchi: gnocchi
+    nudlar: egg noodle, noodle, rice noodle
+    ris: basmati rice, rice, long grain rice, jasmine rice
+    risottoris: risotto rice, arborio rice
+    couscous: couscous
+    bulgur: bulgur wheat
+    quinoa: quinoa
+    tortilla: flour tortilla, tortilla, tortilla wrap
+    hamburgerbröd: burger bun, brioche bun
+    pitabröd: pitta bread, pitta
+    smördeg: puff pastry
+    mjölk: milk
+    vispgrädde: double cream, whipping cream
+    matlagningsgrädde: single cream
+    crème fraiche: crème fraîche
+    gräddfil: soured cream
+    yoghurt: natural yogurt
+    turkisk yoghurt: greek yogurt
+    smör: butter
+    ost: gouda, emmental
+    cheddar: cheddar, mature cheddar
+    mozzarella: mozzarella
+    parmesan: parmesan
+    fetaost: feta
+    halloumi: halloumi
+    getost: goat's cheese
+    ädelost: blue cheese, stilton, gorgonzola
+    ricotta: ricotta
+    mascarpone: mascarpone
+    färskost: cream cheese, soft cheese
+    krossade tomater: chopped tomato, passata, tin tomato, can tomato
+    tomatpuré: tomato purée
+    kokosmjölk: coconut milk
+    olivolja: olive oil
+    rapsolja: vegetable oil, rapeseed oil, sunflower oil
+    sesamolja: sesame oil
+    soja: soy sauce
+    pesto: pesto
+    honung: honey
+    cashewnötter: cashew
+    jordnötter: peanut
+"""
+# Words that make an English name something else, unless they are part of the name we know it by
+_OTHER_EN = {"stock", "sauce", "soup", "powder", "seed", "paste", "vinegar", "ketchup", "flour", "oil", "butter",
+             "milk", "juice", "jam", "jelly", "chutney", "bread", "crisp", "cider", "seasoning", "dried", "ground",
+             "canned", "pickled", "zest", "cube", "roasted", "flake"}
+
+
+def stem_en(word: str) -> str:
+    if word in ("leaves", "loaves", "halves"):
+        return word[:-3] + "f"
+    if word.endswith("ies"):
+        word = word[:-2]                                     # berries -> berri, chillies -> chilli
+    elif re.search(r"(?:o|ss|sh|ch|x)es$", word):
+        word = word[:-2]
+    elif word.endswith("s") and not re.search(r"(?:ss|us|is)$", word):
+        word = word[:-1]
+    return word[:-1] + "i" if word.endswith("y") else word   # berry -> berri
+
+
+def tokens_en(text: str) -> list[str]:
+    return [stem_en(w) for w in re.findall(r"[^\W\d_]+", re.sub(r"['’]s?\b", "", fold(text)))]
+
+
+ENGLISH: dict[str, str] = {}                                 # key -> what to search for
+_NAMES_EN: list[tuple[tuple[str, ...], str]] = []
+for _line in filter(None, map(str.strip, _ENGLISH.splitlines())):
+    _key, _, _listed = _line.partition(": ")
+    _listed = _listed.split(", ")
+    ENGLISH[_key] = _listed[0]
+    _NAMES_EN += [(tuple(tokens_en(n)), _key) for n in _listed]
+_NAMES_EN.sort(key=lambda n: (-sum(map(len, n[0])), -len(n[0])))
+
+
+@lru_cache(maxsize=20_000)
+def food_key_en(text: str) -> str | None:
+    """food_key() for an English ingredient name: "2 skinless chicken breasts" -> "kycklingfilé"."""
+    words = tokens_en(text)
+    for name, key in _NAMES_EN:
+        if all(n in words for n in name) and not (set(words) & _OTHER_EN) - set(name):
             return key
     return None
 

@@ -19,9 +19,12 @@ class Settings(BaseSettings):
     # Which shop's offers to read
     willys_store_id: str = "2110"
     ica_store_id: str = "1004028"
-    coop_store_id: str = "730400"
+    # Coop: an ONLINE store's number. Ordinary shops' numbers (like 730400) give an empty list. Empty = coop.se's own.
+    coop_store_id: str = ""
 
-    # Recipes (recept.se). robots.txt asks for at least one second between requests.
+    # Recipe sites, comma separated (see app/sites.py). At least one second between requests to the same site;
+    # more when its robots.txt asks for it.
+    recipe_sites: str = "recept.se,koket.se,ica.se,bbcgoodfood.com"
     recipe_delay_s: float = 1.0
     recipes_per_term: int = 12
     terms_per_run: int = 80

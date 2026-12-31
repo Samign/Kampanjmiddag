@@ -1,11 +1,13 @@
 """The shops' answers, cut down from real ones (December 2026)."""
 
 import json
+from contextlib import asynccontextmanager
 
 import httpx
 import pytest
 import respx
 
+from app.config import settings
 from app.stores import base, citygross, coop, ica, willys
 
 
@@ -132,3 +134,77 @@ def test_coop():
     assert offer.url == "https://www.coop.se/handla/varor/mejeri-agg/ost/farskost/farskost-naturell-7310865004703"
     assert coop.parse({"ean": "1", "name": "x", "onlinePromotions": []}) is None
     assert "store=730400" in coop._with_store("https://external.api.coop.se/p?api-version=v1&store=251300", "730400")
+
+
+COOP_API = "https://external.api.coop.se/personalization/search/products/promotions?api-version=v1&store=251300"
+
+
+class CoopBrowser:
+    """Coop's page, as far as coop.fetch sees it: it sends one request, for the online store 251300."""
+
+    @asynccontextmanager
+    async def page(self):
+        class Request:
+            url, method, post_data = COOP_API, "POST", json.dumps({"resultsOptions": {"skip": 48, "take": 2}})
+
+            async def all_headers(self):
+                return {"ocp-apim-subscription-key": "k"}
+
+        class Caught:
+            @property
+            def value(self):
+                async def get():
+                    return Request()
+                return get()
+
+        class Page:
+            @asynccontextmanager
+            async def expect_request(self, wanted, timeout):
+                assert wanted(Request())
+                yield Caught()
+
+            async def goto(self, *_, **__):
+                pass
+        yield Page()
+
+
+def coop_product(i):
+    return {"ean": str(i), "name": f"Nötfärs {i}", "onlinePromotions": [{"priceData": {"b2cPrice": 139}}],
+            "salesPriceData": {"b2cPrice": 199}}
+
+
+@pytest.fixture
+def coop_store(monkeypatch):
+    def use(store):
+        monkeypatch.setenv("COOP_STORE_ID", store)
+        settings.cache_clear()
+    yield use
+    settings.cache_clear()
+
+
+@respx.mock
+@pytest.mark.parametrize("store, asked", [("730400", ["730400", "251300"]), ("", ["251300"]), ("251300", ["251300"])])
+async def test_coop_shop_without_online_offers_falls_back_to_the_online_store(coop_store, store, asked):
+    """An ordinary shop's number gives "200 OK, 0 products": that is why Coop returned nothing."""
+    coop_store(store)
+    stores = []
+
+    def answer(request):
+        if (s := request.url.params["store"]) not in stores:
+            stores.append(s)
+        skip = json.loads(request.content)["resultsOptions"]["skip"]
+        items = [coop_product(i) for i in range(5)] if s == "251300" else []
+        return httpx.Response(200, json={"results": {"count": len(items), "items": items[skip:skip + 2]}})
+    respx.post(host="external.api.coop.se").mock(side_effect=answer)
+    async with base.client() as http:
+        offers = await coop.fetch(http, CoopBrowser())
+    assert stores == asked and len(offers) == 5 and offers[0].saving == 60
+
+
+@respx.mock
+async def test_coop_says_so_when_the_format_has_changed(coop_store):
+    coop_store("")
+    respx.post(host="external.api.coop.se").respond(json={"results": {"count": 1, "items": [{"id": 1, "title": "x"}]}})
+    async with base.client() as http:
+        with pytest.raises(base.StoreError, match="format"):
+            await coop.fetch(http, CoopBrowser())

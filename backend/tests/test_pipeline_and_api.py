@@ -7,10 +7,12 @@ import httpx
 import pytest
 
 from app import pipeline
+from app.db import migrate
 from app.nutrition.matcher import Matcher
 from app.offers import Offer
 from app.parsing.ingredient_parser import parse_ingredient_line
-from app.recipes import Recipe, recalculate, save
+from app.recipes import NotAllowed, Recipe, recalculate, save
+from app.worker import update_saved_recipes
 from tests.test_products import FakeLLM
 
 NO_LLM = FakeLLM(up=False)
@@ -105,8 +107,8 @@ async def test_sorting_paging_and_nutrition(site):
     page = await get(site, "/api/recipes", limit=1, offset=1)
     assert page["total"] == 3 and [r["title"] for r in page["recipes"]] == ["Tomatsoppa"]
     recipe = (await get(site, "/api/recipes"))["recipes"][0]
-    # 500 g mince (254 kcal), 2 dl cream (340), 1 onion of 110 g (40), salt (0)
-    assert recipe["kcal"] == pytest.approx((5 * 254 + 2 * 340 + 1.1 * 40) / 4, abs=0.1)
+    # 500 g mince (215 kcal), 2 dl cream (350), 1 onion of 110 g (40), salt (0)
+    assert recipe["kcal"] == pytest.approx((5 * 215 + 2 * 350 + 1.1 * 40) / 4, abs=0.1)
     assert (recipe["counted"], recipe["total"]) == (4, 4)
     assert next(r for r in (await get(site, "/api/recipes"))["recipes"] if r["title"] == "Utan-Portioner")["kcal"] is None
 
@@ -129,7 +131,10 @@ async def test_recalculate_gives_the_same_result(site, conn):
 
 async def test_a_term_is_searched_once_and_known_recipes_are_not_read_again(site, conn):
     class Site:
-        searched, read = [], []
+        name = "recept.se"
+
+        def __init__(self):
+            self.searched, self.read = [], []
 
         async def search(self, term):
             self.searched.append(term)
@@ -140,9 +145,48 @@ async def test_a_term_is_searched_once_and_known_recipes_are_not_read_again(site
             return make_recipe(url.rsplit("/", 1)[1], ["1 lök", "2 dl ris"])
 
     fake = Site()
-    await pipeline.refresh_recipes(conn, NO_LLM, fake)
+    await pipeline.refresh_recipes(conn, NO_LLM, [fake])
     assert fake.searched[0] == "lax"                      # protein with the biggest saving first
     assert "https://recept.se/recept/kottfarssas" not in fake.read and len(fake.read) == len(fake.searched)
     count = len(fake.searched)
-    await pipeline.refresh_recipes(conn, NO_LLM, fake)
+    await pipeline.refresh_recipes(conn, NO_LLM, [fake])
     assert len(fake.searched) == count
+
+    # Another site has its own memory, and one that breaks or says no doesn't stop it
+    class Broken(Site):
+        name = "ica.se"
+
+        async def search(self, term):
+            raise NotAllowed("robots.txt")
+
+    other = Site()
+    other.name = "koket.se"
+    await pipeline.refresh_recipes(conn, NO_LLM, [Broken(), other])
+    assert len(other.searched) == count
+
+
+async def test_english_recipe_meets_swedish_offers_and_the_page_fills_in_for_missing_data(site, conn):
+    lines = [parse_ingredient_line(x) for x in ("500g beef mince", "200ml double cream", "300g jackfruit surprise")]
+    url = "https://www.bbcgoodfood.com/recipes/x"
+    nutrition = {"kcal": 600, "protein_g": 30, "carbs_g": 20, "fat_g": 44, "fiber_g": None}
+    await save(conn, NO_LLM, Matcher(conn), Recipe(url, "X", "jsonld", lines, servings=4, nutrition=nutrition))
+    found = next(r for r in (await get(site, "/api/recipes"))["recipes"] if r["url"] == url)
+    assert (found["matched"], found["kcal"], found["reliable"], found["nutrition_source"]) == (2, 600, True, "site")
+    recalculate(conn)
+    assert (await get(site, f"/api/recipes/{found['id']}"))["nutrition_source"] == "site"
+
+
+def test_an_older_database_is_upgraded_and_recalculated_once(conn):
+    conn.execute("""DROP TABLE search_terms, meta;
+                    ALTER TABLE recipes DROP COLUMN site_nutrition, DROP COLUMN nutrition_source;
+                    CREATE TABLE search_terms (term TEXT PRIMARY KEY, searched_at TIMESTAMPTZ NOT NULL DEFAULT now(), found INT NOT NULL);
+                    INSERT INTO search_terms (term, found) VALUES ('lax', 3);
+                    INSERT INTO recipes (id, url, title, servings, parsed_by) OVERRIDING SYSTEM VALUE
+                        VALUES (1, 'https://recept.se/recept/x', 'X', 4, 'jsonld');
+                    INSERT INTO recipe_ingredients (recipe_id, position, raw, name, amount) VALUES (1, 0, '3 hg köttfärs', 'Hg köttfärs', 3)""")
+    migrate(conn)
+    migrate(conn)
+    assert conn.execute("SELECT site FROM search_terms WHERE term = 'lax'").fetchone()["site"] == "recept.se"
+    assert update_saved_recipes(conn) == 1 and update_saved_recipes(conn) == 0
+    row = conn.execute("SELECT name, unit, grams, food_key FROM recipe_ingredients").fetchone()
+    assert row == {"name": "Köttfärs", "unit": "g", "grams": 300, "food_key": "köttfärs"}

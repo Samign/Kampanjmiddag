@@ -111,7 +111,7 @@ def list_recipes(conn: Db, stores: Stores, offers: Offers,
             HAVING cardinality(%(offers)s::int[]) = 0 OR bool_or(picked)
         )
         SELECT r.id, r.title, r.url, r.image_url, r.servings, r.minutes, r.kcal, r.protein_g, r.counted, r.total,
-               s.matched, s.savings::float, s.picks, r.reliable,
+               s.matched, s.savings::float, s.picks, r.reliable, r.nutrition_source,
                count(*) OVER () AS hits
         FROM scored s JOIN recipes r ON r.id = s.recipe_id
         ORDER BY {_SORT[sort]}, r.id
@@ -124,7 +124,7 @@ def list_recipes(conn: Db, stores: Stores, offers: Offers,
 @app.get("/api/recipes/{recipe_id}", dependencies=[Depends(cached)])
 def one_recipe(recipe_id: int, conn: Db, stores: Stores, offers: Offers):
     recipe = conn.execute("""SELECT id, title, url, image_url, servings, minutes, kcal, protein_g, carbs_g, fat_g, fiber_g,
-                                    counted, total, reliable FROM recipes WHERE id = %s""", (recipe_id,)).fetchone()
+                                    counted, total, reliable, nutrition_source FROM recipes WHERE id = %s""", (recipe_id,)).fetchone()
     if not recipe:
         raise HTTPException(404, "Receptet finns inte")
     recipe["ingredients"] = conn.execute(f"""

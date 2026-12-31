@@ -12,7 +12,8 @@ from .llm import LLM
 from .nutrition.matcher import Matcher
 from .offers import Offer
 from .products import Food, classify
-from .recipes import RecipeSite, save
+from .recipes import NotAllowed, RecipeSite, save
+from .sites import enabled
 from .stores import base, citygross, coop, ica, willys
 from .vocabulary import CARB, PROTEIN, VEGETABLE
 
@@ -31,7 +32,7 @@ async def refresh(conn: psycopg.Connection) -> None:
     try:
         async with base.client() as http, Browser() as browser:
             await refresh_offers(conn, llm, http, browser)
-            await refresh_recipes(conn, llm, RecipeSite(http, browser, llm))
+            await refresh_recipes(conn, llm, [RecipeSite(s, http, browser, llm) for s in enabled()])
     finally:
         await llm.close()
 
@@ -84,18 +85,28 @@ def save_offers(conn, store: str, offers: list[Offer], foods: dict[str, Food | N
         cur.execute("DELETE FROM products WHERE store = %s AND external_id <> ALL(%s)", (store, [r[1] for r in rows]))
 
 
-async def refresh_recipes(conn, llm, site: RecipeSite) -> None:
+async def refresh_recipes(conn, llm, sites: list[RecipeSite]) -> None:
+    """Every site at its own pace, side by side. A site that is down or says no never stops the others."""
+    matcher = Matcher(conn)
+    results = await asyncio.gather(*(_search_site(conn, llm, matcher, site) for site in sites), return_exceptions=True)
+    for site, result in zip(sites, results):
+        if isinstance(result, psycopg.Error):
+            raise result
+        if isinstance(result, BaseException):
+            log.error("%s failed: %s: %s", site.name, type(result).__name__, result)
+
+
+async def _search_site(conn, llm, matcher: Matcher, site: RecipeSite) -> None:
     cfg = settings()
     # The ingredients a dinner is built on, biggest saving first; each is searched for once a fortnight
     terms = [r["ingredient"] for r in conn.execute(
         """SELECT ingredient FROM products p
            WHERE ingredient IS NOT NULL AND food_group = ANY(%s)
-             AND NOT EXISTS (SELECT 1 FROM search_terms t WHERE t.term = p.ingredient
+             AND NOT EXISTS (SELECT 1 FROM search_terms t WHERE t.site = %s AND t.term = p.ingredient
                              AND t.searched_at > now() - make_interval(days => %s))
            GROUP BY ingredient
            ORDER BY bool_or(food_group = %s) DESC, max(saving) DESC LIMIT %s""",
-        ([PROTEIN, VEGETABLE, CARB], cfg.term_max_age_days, PROTEIN, cfg.terms_per_run))]
-    matcher = Matcher(conn)
+        ([PROTEIN, VEGETABLE, CARB], site.name, cfg.term_max_age_days, PROTEIN, cfg.terms_per_run))]
     saved = 0
     failures = 0
     for term in terms:
@@ -108,22 +119,25 @@ async def refresh_recipes(conn, llm, site: RecipeSite) -> None:
                     saved += 1
         except psycopg.Error:
             raise
+        except NotAllowed as e:
+            log.warning("%s: skipped", e)
+            return
         except Exception as e:
             failures += 1
-            log.warning("Search for %r failed: %s", term, e)
+            log.warning("%s: search for %r failed: %s", site.name, term, e)
             if failures >= 5:                    # the site is down or blocking us: try again tomorrow
-                log.error("Giving up on recipes for now")
+                log.error("%s: giving up for now", site.name)
                 break
             continue
         if urls:
             failures = 0
         # Nothing found may be a hiccup on their side, so that isn't remembered for as long
         conn.execute(
-            """INSERT INTO search_terms (term, found, searched_at)
-               VALUES (%(t)s, %(n)s, now() - make_interval(days => %(back)s))
-               ON CONFLICT (term) DO UPDATE SET found = EXCLUDED.found, searched_at = EXCLUDED.searched_at""",
-            {"t": term, "n": len(urls), "back": 0 if urls else max(0, cfg.term_max_age_days - 3)})
-    log.info("Searched for %d ingredients, saved %d new recipes", len(terms), saved)
+            """INSERT INTO search_terms (site, term, found, searched_at)
+               VALUES (%(s)s, %(t)s, %(n)s, now() - make_interval(days => %(back)s))
+               ON CONFLICT (site, term) DO UPDATE SET found = EXCLUDED.found, searched_at = EXCLUDED.searched_at""",
+            {"s": site.name, "t": term, "n": len(urls), "back": 0 if urls else max(0, cfg.term_max_age_days - 3)})
+    log.info("%s: searched for %d ingredients, saved %d new recipes", site.name, len(terms), saved)
 
 
 async def _read(site: RecipeSite, url: str):

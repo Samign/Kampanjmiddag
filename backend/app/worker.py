@@ -2,15 +2,18 @@
                          python -m app.worker --once  refresh now and exit"""
 
 import asyncio
+import hashlib
 import logging
 import sys
 from datetime import datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .config import settings
 from .db import connect, migrate
 from .nutrition.matcher import install_basics
 from .pipeline import refresh
+from .recipes import recalculate
 
 log = logging.getLogger("worker")
 
@@ -36,12 +39,27 @@ def is_stale() -> bool:
                                WHERE succeeded_at > now() - interval '20 hours') AS stale""").fetchone()["stale"]
 
 
+def update_saved_recipes(conn) -> int:
+    """After an update of the food table or the word lists: new numbers for the recipes already saved."""
+    app = Path(__file__).parent
+    code = [app / "vocabulary.py", app / "ingredients.py", *sorted((app / "nutrition").glob("*.*")), *sorted((app / "parsing").glob("*.py"))]
+    version = hashlib.sha256(b"".join(p.read_bytes() for p in code if p.suffix in (".py", ".txt", ".json"))).hexdigest()
+    if conn.execute("SELECT 1 FROM meta WHERE key = 'food_version' AND value = %s", (version,)).fetchone():
+        return 0
+    count = recalculate(conn)
+    conn.execute("""INSERT INTO meta (key, value) VALUES ('food_version', %s)
+                    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value""", (version,))
+    return count
+
+
 async def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     with connect(autocommit=True) as conn:
         migrate(conn)
         install_basics(conn)
+        if updated := update_saved_recipes(conn):
+            log.info("Food tables have changed: recalculated %d recipes", updated)
     if "--once" in sys.argv:
         return await run_once()
     zone = ZoneInfo(settings().timezone)

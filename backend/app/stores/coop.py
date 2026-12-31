@@ -1,4 +1,6 @@
+import copy
 import json
+import logging
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 import httpx
@@ -8,6 +10,7 @@ from ..config import settings
 from ..offers import Offer, kr
 from .base import MAX_PAGES, StoreError, dig, slug
 
+log = logging.getLogger(__name__)
 PAGE = "https://www.coop.se/handla/aktuella-erbjudanden/"
 API_PATH = "personalization/search/products/promotions"
 
@@ -20,13 +23,29 @@ async def fetch(http: httpx.AsyncClient, browser: Browser) -> list[Offer]:
         request = await caught.value
         headers = await request.all_headers()
         body = json.loads(request.post_data or "{}")
-        url = _with_store(request.url, settings().coop_store_id)
+        url = request.url
 
     key = headers.get("ocp-apim-subscription-key")
     if not key or not isinstance(body.get("resultsOptions"), dict):
         raise StoreError("Coop's page no longer sends the request we copy")
 
+    # This service only knows Coop's online stores. For an ordinary shop's number it answers "200 OK, 0 products",
+    # so an empty answer means: use the online store Coop's page itself asked for.
+    wanted, own = settings().coop_store_id, dict(parse_qsl(urlsplit(url).query)).get("store", "")
+    for store in dict.fromkeys(s for s in (wanted, own) if s) or [""]:
+        try:
+            if offers := await _offers(http, _with_store(url, store), key, body):
+                return offers
+        except httpx.HTTPStatusError:
+            if store == own or not own:
+                raise
+        log.warning("Coop has no online offers for store %s", store or "(none)")
+    return []
+
+
+async def _offers(http: httpx.AsyncClient, url: str, key: str, body: dict) -> list[Offer]:
     offers: dict[str, Offer] = {}
+    body = copy.deepcopy(body)
     options = body["resultsOptions"]
     options["skip"] = 0
     for _ in range(MAX_PAGES):
@@ -39,6 +58,8 @@ async def fetch(http: httpx.AsyncClient, browser: Browser) -> list[Offer]:
         options["skip"] += len(items)
         if not items or options["skip"] >= (dig(response.json(), "results", "count") or float("inf")):
             break
+    if options["skip"] and not offers:
+        raise StoreError(f"could not read any of Coop's {options['skip']} products: the format has changed")
     return list(offers.values())
 
 

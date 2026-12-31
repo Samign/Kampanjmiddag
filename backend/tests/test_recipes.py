@@ -1,8 +1,13 @@
 import json
 
 import pytest
+import respx
 
-from app.recipes import parse_minutes, parse_servings, read_page, read_with_llm, recipe_links
+from app.recipes import RecipeSite, parse_minutes, parse_nutrition, parse_servings, read_page, read_with_llm
+from app.robots import Robots
+from app.sites import SITES, language
+from app.stores import base
+from app.vocabulary import ENGLISH, FOODS
 
 URL = "https://recept.se/recept/test"
 LD = {"@context": "https://schema.org", "@graph": [{"@type": "Recipe", "name": "Kyckling i ugn", "recipeYield": "4 portioner",
@@ -56,5 +61,53 @@ def test_servings():
 
 
 def test_links_stay_on_the_site():
-    assert recipe_links(["/recept/a", "/recept/a?x=1", "https://recept.se/recept/b/", "/kategori/recept/c",
-                         "https://evil.example/recept/d", None]) == ["https://recept.se/recept/a", "https://recept.se/recept/b"]
+    assert SITES["recept.se"].recipe_links(["/recept/a", "/recept/a?x=1", "https://recept.se/recept/b/", "/kategori/recept/c",
+                                            "https://evil.example/recept/d", None]) == ["https://recept.se/recept/a", "https://recept.se/recept/b"]
+
+
+def test_links_on_the_other_sites():
+    """Addresses from the sites' real search pages, 31 December 2026 (BBC Good Food: its usual form)."""
+    assert SITES["ica.se"].recipe_links(["https://www.ica.se/recept/flygande-jacob-717569/", "/recept/middag/?q=x", "/recept/"]) == [
+        "https://www.ica.se/recept/flygande-jacob-717569/"]
+    assert SITES["koket.se"].recipe_links(["/bankad-kycklingfile", "/mat/ingredienser/kyckling/kycklingfile", "/kockar/x",
+                                           "/glenn_stromberg/varmratter/kyckling_och_fagel/kycklingfile_caprese", "/"]) == [
+        "https://www.koket.se/bankad-kycklingfile",
+        "https://www.koket.se/glenn_stromberg/varmratter/kyckling_och_fagel/kycklingfile_caprese"]
+    assert SITES["bbcgoodfood.com"].recipe_links(["/recipes/lamb-stew", "/recipes/collection/lamb-recipes", "/howto/x"]) == [
+        "https://www.bbcgoodfood.com/recipes/lamb-stew"]
+
+
+def test_search_words():
+    assert SITES["ica.se"].search_url("kycklingfilé") == "https://www.ica.se/recept/?q=kycklingfil%C3%A9"
+    assert SITES["bbcgoodfood.com"].search_url("kycklingfilé") == "https://www.bbcgoodfood.com/search?q=chicken%20breast"
+    assert SITES["bbcgoodfood.com"].search_url("falukorv") is None
+    assert {language("https://www.bbcgoodfood.com/recipes/x"), language("https://www.koket.se/x")} == {"en", "sv"}
+    assert not set(ENGLISH) - set(FOODS)
+
+
+def test_robots():
+    robots = Robots("User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /sok\nDisallow: /recept/*sort=\nAllow: /sok/ok$\nCrawl-delay: 10")
+    assert robots.delay == 10
+    assert [robots.allows("https://x.se" + p) for p in ("/recept/a", "/sok?q=x", "/recept/a?b&sort=1", "/sok/ok", "/sok/oks")] == [
+        True, False, False, True, False]
+    assert Robots("").allows("https://x.se/") and not Robots(blocked=True).allows("https://x.se/")
+
+
+def test_nutrition_from_the_page_must_add_up():
+    ica = {"calories": "662 calories", "fatContent": "43 g", "carbohydrateContent": "20 g", "proteinContent": "47 g"}
+    assert parse_nutrition(ica)["kcal"] == 662
+    recept = {"calories": "87424 calories", "fatContent": "3.7 g", "carbohydrateContent": "12.6 g", "proteinContent": "0.7 g"}
+    assert parse_nutrition(recept)["kcal"] == 87.4                      # calories, not kilocalories
+    assert parse_nutrition(ica | {"calories": "2770 kJ"})["kcal"] == 662
+    assert parse_nutrition(ica | {"calories": "166"}) is None and parse_nutrition({"calories": "500"}) is None
+
+
+@respx.mock
+async def test_articles_are_skipped_without_a_browser():
+    respx.get("https://www.koket.se/robots.txt").respond(404)
+    respx.get("https://www.koket.se/artikel").respond(text="<h1>Så blir den saftig</h1><ul><li>2 dl mjölk</li><li>3 ägg</li><li>1 dl mjöl</li></ul>")
+    respx.get("https://www.koket.se/gryta").respond(text=f'<script type="application/ld+json">{json.dumps(LD)}</script>')
+    async with base.client() as http:
+        site = RecipeSite(SITES["koket.se"], http, None, None)
+        assert await site.recipe("https://www.koket.se/artikel") is None
+        assert (await site.recipe("https://www.koket.se/gryta")).title == "Kyckling i ugn"

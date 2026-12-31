@@ -99,9 +99,22 @@ CREATE TABLE IF NOT EXISTS recipe_ingredients (
 );
 CREATE INDEX IF NOT EXISTS recipe_ingredients_key_idx ON recipe_ingredients (food_key) WHERE food_key IS NOT NULL;
 
--- When each ingredient was last searched for on the recipe site
+-- When each ingredient was last searched for on each recipe site
 CREATE TABLE IF NOT EXISTS search_terms (
-    term        TEXT PRIMARY KEY,
+    term        TEXT NOT NULL,
     searched_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     found       INT NOT NULL
+);
+-- Added when more sites than recept.se came along
+ALTER TABLE search_terms ADD COLUMN IF NOT EXISTS site TEXT NOT NULL DEFAULT 'recept.se';
+ALTER TABLE search_terms DROP CONSTRAINT IF EXISTS search_terms_pkey;
+CREATE UNIQUE INDEX IF NOT EXISTS search_terms_site_term_idx ON search_terms (site, term);
+
+-- What the recipe page itself says per serving, and whose numbers are shown: 'calculated' (ours) or 'site'
+ALTER TABLE recipes ADD COLUMN IF NOT EXISTS site_nutrition JSONB;
+ALTER TABLE recipes ADD COLUMN IF NOT EXISTS nutrition_source TEXT NOT NULL DEFAULT 'calculated';
+
+CREATE TABLE IF NOT EXISTS meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
 );
