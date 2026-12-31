@@ -44,10 +44,10 @@ class Robots:
         return not self.blocked and (max(hits)[1] if hits else True)
 
 
-async def fetch(http: httpx.AsyncClient, base: str) -> Robots:
+async def fetch(http: httpx.AsyncClient, base: str, headers: dict | None = None) -> Robots:
     """No robots.txt = everything is allowed. A site that can't answer is left alone for now."""
     try:
-        response = await http.get(f"{base}/robots.txt")
+        response = await http.get(f"{base}/robots.txt", headers=headers)
     except httpx.HTTPError as e:
         log.warning("%s: robots.txt can't be read (%s), skipping the site this time", base, type(e).__name__)
         return Robots(blocked=True)

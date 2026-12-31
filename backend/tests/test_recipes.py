@@ -3,7 +3,7 @@ import json
 import pytest
 import respx
 
-from app.recipes import RecipeSite, parse_minutes, parse_nutrition, parse_servings, read_page, read_with_llm
+from app.recipes import NotAllowed, RecipeSite, parse_minutes, parse_nutrition, parse_servings, read_page, read_with_llm
 from app.robots import Robots
 from app.sites import SITES, language
 from app.stores import base
@@ -111,3 +111,16 @@ async def test_articles_are_skipped_without_a_browser():
         site = RecipeSite(SITES["koket.se"], http, None, None)
         assert await site.recipe("https://www.koket.se/artikel") is None
         assert (await site.recipe("https://www.koket.se/gryta")).title == "Kyckling i ugn"
+
+
+@respx.mock
+async def test_a_site_that_refuses_is_left_alone():
+    """ICA answered every page with 403 and was still asked for the next one."""
+    respx.get("https://www.ica.se/robots.txt").respond(404)
+    page = respx.get(url__startswith="https://www.ica.se/recept/").respond(403)
+    async with base.client() as http:
+        site = RecipeSite(SITES["ica.se"], http, None, None)
+        assert [await site.recipe(f"https://www.ica.se/recept/x-{i}/") for i in range(2)] == [None, None]
+        with pytest.raises(NotAllowed):
+            await site.recipe("https://www.ica.se/recept/x-2/")
+    assert page.calls.last.request.headers["user-agent"].startswith("Kampanjmiddag/")

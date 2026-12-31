@@ -140,32 +140,47 @@ COOP_API = "https://external.api.coop.se/personalization/search/products/promoti
 
 
 class CoopBrowser:
-    """Coop's page, as far as coop.fetch sees it: it sends one request, for the online store 251300."""
+    """Coop's page, as far as coop.fetch sees it: it asks for offers once the cookie dialog has been answered."""
+
+    def __init__(self, url=COOP_API):
+        self.url = url
 
     @asynccontextmanager
     async def page(self):
+        api = self.url
+
         class Request:
-            url, method, post_data = COOP_API, "POST", json.dumps({"resultsOptions": {"skip": 48, "take": 2}})
+            url, method, post_data = api, "POST", json.dumps({"resultsOptions": {"skip": 48, "take": 2}})
 
             async def all_headers(self):
                 return {"ocp-apim-subscription-key": "k"}
 
-        class Caught:
-            @property
-            def value(self):
-                async def get():
-                    return Request()
-                return get()
+        class Button:
+            first = property(lambda self: self)
+
+            async def count(self):
+                return 1
+
+            async def click(self, timeout):
+                if api:
+                    page.listener(Request())
 
         class Page:
-            @asynccontextmanager
-            async def expect_request(self, wanted, timeout):
-                assert wanted(Request())
-                yield Caught()
+            def on(self, event, listener):
+                self.listener = listener
 
-            async def goto(self, *_, **__):
+            def get_by_role(self, role, name):
+                assert (role, name) == ("button", "Endast nödvändiga cookies")
+                return Button()
+
+            async def nothing(self, *_, **__):
                 pass
-        yield Page()
+            route = goto = nothing
+
+            async def title(self):
+                return "Coop"
+        page = Page()
+        yield page
 
 
 def coop_product(i):
@@ -175,6 +190,8 @@ def coop_product(i):
 
 @pytest.fixture
 def coop_store(monkeypatch):
+    monkeypatch.setattr(coop, "WAIT_S", 1)
+
     def use(store):
         monkeypatch.setenv("COOP_STORE_ID", store)
         settings.cache_clear()
@@ -208,3 +225,15 @@ async def test_coop_says_so_when_the_format_has_changed(coop_store):
     async with base.client() as http:
         with pytest.raises(base.StoreError, match="format"):
             await coop.fetch(http, CoopBrowser())
+
+
+@respx.mock
+async def test_coop_uses_the_key_from_another_request_or_says_what_it_saw(coop_store):
+    coop_store("")
+    route = respx.post(host="external.api.coop.se").respond(json={"results": {"count": 1, "items": [coop_product(1)]}})
+    async with base.client() as http:
+        other = CoopBrowser("https://external.api.coop.se/personalization/search/recommend/popular?store=251300")
+        assert len(await coop.fetch(http, other)) == 1
+        assert route.calls.last.request.url.path == "/personalization/search/products/promotions"
+        with pytest.raises(base.StoreError, match="never asked for offers.*'Coop'.*nothing"):
+            await coop.fetch(http, CoopBrowser(url=None))

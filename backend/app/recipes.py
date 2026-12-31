@@ -41,13 +41,14 @@ from .vocabulary import food_key_en
 
 log = logging.getLogger(__name__)
 MAX_PAGE_BYTES = 3 * 1024 * 1024
+MAX_REFUSALS = 3                  # in a row, then the site is left alone
 PLAUSIBLE_KCAL = (40, 2500)       # per serving
 # In every recipe, never the reason to pick one
 _STAPLES = {"salt", "peppar", "vatten", "svartpeppar", "vitpeppar", "flingsalt", "havssalt", "salt peppar", "peppar salt"}
 
 
 class NotAllowed(Exception):
-    """The site's robots.txt says no. Not an error to retry."""
+    """The site says no, in robots.txt or by refusing page after page. It is left alone until the next run."""
 
 
 @dataclass(slots=True)
@@ -257,6 +258,8 @@ class RecipeSite:
         self._robots: Optional[Robots] = None
         self._next = 0.0
         self._static_misses = 0
+        self._refused = 0
+        self._headers = {"User-Agent": site.user_agent} if site.user_agent else None
 
     @property
     def name(self) -> str:
@@ -264,7 +267,7 @@ class RecipeSite:
 
     async def _allowed(self, url: str) -> bool:
         if self._robots is None:
-            self._robots = await fetch_robots(self.http, self.site.base)
+            self._robots = await fetch_robots(self.http, self.site.base, self._headers)
         return self._robots.allows(url)
 
     async def _wait(self):
@@ -286,6 +289,12 @@ class RecipeSite:
             except Exception:
                 return []
             links = await page.eval_on_selector_all(self.site.links, "as => as.map(a => a.getAttribute('href'))")
+            if self.site.not_recipes:
+                # Köket prints "Artikel" on the picture, which links to the same page as the heading
+                other = set(await page.eval_on_selector_all(
+                    "a[href]", "(as, labels) => as.filter(a => new RegExp(`(${labels})$`).test(a.textContent.trim()))"
+                               ".map(a => a.getAttribute('href'))", self.site.not_recipes))
+                links = [link for link in links if link not in other]
         return self.site.recipe_links(links)[: settings().recipes_per_term]
 
     async def recipe(self, url: str) -> Optional[Recipe]:
@@ -295,8 +304,15 @@ class RecipeSite:
         # Plain HTTP is much cheaper than a browser. Stop trying once the site has shown it needs one.
         if self._static_misses < 3 or self.site.structured_only:
             await self._wait()
-            response = await self.http.get(url)
+            response = await self.http.get(url, headers=self._headers)
+            if response.status_code in (401, 403, 429):
+                self._refused += 1
+                if self._refused >= MAX_REFUSALS:
+                    raise NotAllowed(f"{self.name} refuses our requests ({response.status_code})")
+                log.warning("%s refused %s (%d)", self.name, url, response.status_code)
+                return None
             response.raise_for_status()
+            self._refused = 0
             page = read_page(response.text[:MAX_PAGE_BYTES], url)
             if page.recipe and (page.recipe.parsed_by == "jsonld" or not self.site.structured_only):
                 self._static_misses = 0

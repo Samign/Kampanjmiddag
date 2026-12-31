@@ -146,6 +146,8 @@ async def _read(site: RecipeSite, url: str):
         if not recipe:
             log.info("No ingredients found on %s", url)
         return recipe
+    except NotAllowed:
+        raise                                    # stops this site; the ingredient is searched for again next time
     except Exception as e:
         log.warning("Could not read %s: %s", url, e)
         return None

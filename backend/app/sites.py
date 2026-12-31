@@ -9,6 +9,8 @@ from urllib.parse import quote, urljoin, urlsplit
 from .config import settings
 from .vocabulary import ENGLISH
 
+APP_NAME = "Kampanjmiddag/1.0 (+https://github.com/Samign/Kampanjmiddag)"
+
 
 @dataclass(frozen=True, slots=True)
 class Site:
@@ -17,10 +19,13 @@ class Site:
     search: str                     # {} = the search words
     recipe: re.Pattern              # path of a recipe page
     links: str = "a[href]"          # the links in the search results
+    not_recipes: str = ""           # links ending in one of these labels ("Artikel|Temasida") are something else
     lang: str = "sv"
     # Only pages with schema.org recipe data are read. False = also try the page's HTML, a browser and the LLM.
     structured_only: bool = True
     slash: bool = False             # the site's own addresses end in /
+    # What we call ourselves. None = the shared client's browser name. ICA answers that one with 403.
+    user_agent: str | None = None
 
     def search_url(self, term: str) -> str | None:
         """None when the site's language has no word for it."""
@@ -42,9 +47,10 @@ SITES = {s.name: s for s in (
          structured_only=False),
     # Recipes sit directly under / or under the cook's name; articles, theme pages and people are not recipes
     Site("koket.se", "https://www.koket.se", "/search?searchtext={}",
-         re.compile(r"/(?!(?:mat|kockar|tv-program|search|artiklar|tema)(?:/|$)).+"), "h2 a[href]"),
+         re.compile(r"/(?!(?:mat|kockar|tv-program|search|artiklar|tema)(?:/|$)).+"), "h2 a[href]",
+         not_recipes="Artikel|Temasida"),
     Site("ica.se", "https://www.ica.se", "/recept/?q={}", re.compile(r"/recept/[^/]+-\d+/?"), "a[href*='/recept/']",
-         slash=True),
+         slash=True, user_agent=APP_NAME),
     Site("bbcgoodfood.com", "https://www.bbcgoodfood.com", "/search?q={}",
          re.compile(r"/(?:recipes|premium)/(?!collection|category)[^/]+/?"), "a[href*='/recipes/'], a[href*='/premium/']",
          lang="en"),

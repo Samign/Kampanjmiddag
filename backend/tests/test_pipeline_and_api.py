@@ -190,3 +190,17 @@ def test_an_older_database_is_upgraded_and_recalculated_once(conn):
     assert update_saved_recipes(conn) == 1 and update_saved_recipes(conn) == 0
     row = conn.execute("SELECT name, unit, grams, food_key FROM recipe_ingredients").fetchone()
     assert row == {"name": "Köttfärs", "unit": "g", "grams": 300, "food_key": "köttfärs"}
+
+
+async def test_ingredients_are_searched_for_again_after_a_refusal(site, conn):
+    class Refusing:
+        name = "ica.se"
+
+        async def search(self, term):
+            return ["https://www.ica.se/recept/x-1/"]
+
+        async def recipe(self, url):
+            raise NotAllowed("403")
+
+    await pipeline.refresh_recipes(conn, NO_LLM, [Refusing()])
+    assert conn.execute("SELECT count(*) AS n FROM search_terms WHERE site = 'ica.se'").fetchone()["n"] == 0
