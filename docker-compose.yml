@@ -55,7 +55,7 @@ services:
 
   web:
     <<: *service
-    image: nginx:1.29-alpine
+    image: nginx:1.31-alpine
     ports:
       - "127.0.0.1:${WEB_PORT:-8090}:80"
     volumes:
